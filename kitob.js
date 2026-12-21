@@ -1,5 +1,5 @@
-/* Kitob ustozi — AI ustoz bilan alohida suhbat. AI faqat kitobdan qaysi mashqni bajarishni aytadi va "bajardingizmi?" deb
- * so'raydi; o'quvchi ikki tugmadan birini bosadi. Matn yozish ham, tekshirish ham yo'q.
+/* Kitob ustozi — AI ustoz bilan alohida suhbat. AI kitobdan qaysi mashqni bajarishni aytadi va "bajardingizmi?" deb
+ * so'raydi (ikki tugma); tushunmagan joyini o'quvchi yozib so'raydi — AI qoida va misollar asosida javob beradi.
  * Kurslar tab'idagi sahifa kaliti (?t=) bilan kiradi — ilovani yangilash shart emas. Barcha matnlar textContent bilan
  * qo'yiladi (XSS yo'q). */
 'use strict';
@@ -18,8 +18,20 @@ const KAPI = /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)$/.test(location.hostn
 
 const $ = (s) => document.querySelector(s);
 const list = $('#list');
-const foot = $('#foot');
-const S = { shown: new Set(), busy: false };
+const acts = $('#acts');
+const chips = $('#chips');
+const form = $('#askForm');
+const input = $('#askText');
+const sendBtn = $('#askBtn');
+const S = { shown: new Set(), busy: false, ask: false };
+
+// Tez savollar: bosilganda shu matn yuboriladi
+const CHIPS = [
+  ['🤔 Mashqni tushunmadim', 'Mashqni tushunmadim, oddiyroq tushuntiring'],
+  ['📖 Qoidani eslating', 'Shu mavzu qoidasini eslatib bering'],
+  ['✏️ Misol bering', 'Shu mavzudan misol keltiring'],
+  ['💪 Qiynalyapman', 'Qiynalyapman'],
+];
 
 function h(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -36,7 +48,7 @@ function h(tag, props, ...kids) {
 const clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); };
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function toast(msg, ms = 2600) {
+function toast(msg, ms = 2800) {
   const t = $('#toast');
   t.textContent = msg; t.hidden = false;
   clearTimeout(toast._t);
@@ -60,14 +72,14 @@ const hhmm = (iso) => {
 };
 
 /* ---------- xabarlar ---------- */
-// "📘 Unit — 3-mashq / Kitobning 7–14-betlarida: “…” / Daftaringizga …" qismi alohida karta bo'lib chiqadi
+// "📘 Unit — 3-mashq / Kitobning 7–14-betlarida: “…” / Kitobdagi … savollarni …" qismi yopishqoq qog'oz bo'lib chiqadi
 function body(text) {
   const out = [];
   for (const part of String(text).split(/\n{2,}/)) {
     const lines = part.split('\n');
     if (lines[0].startsWith('📘')) {
       out.push(h('div', { class: 'mashq' },
-        h('b', { text: lines[0].replace(/^📘\s*/, '') }),
+        h('b', { text: `📌 ${lines[0].replace(/^📘\s*/, '')}` }),
         lines[1] ? h('span', { class: 'j', text: lines[1] }) : null,
         lines[2] ? h('span', { class: 'k', text: lines[2] }) : null));
     } else {
@@ -77,11 +89,11 @@ function body(text) {
   return out;
 }
 
-function bubble(m) {
+function bubble(m, temp) {
   const ai = m.role === 'ai';
-  return h('div', { class: `qator ${ai ? 'ai' : 'men'}` },
+  return h('div', { class: `qator ${ai ? 'ai' : 'men'}${temp ? ' vaqtincha' : ''}` },
     ai ? h('span', { class: 'mini', 'aria-hidden': 'true', text: '📘' }) : null,
-    h('div', { class: 'pufak' }, body(m.text), h('span', { class: 'vaqt', text: hhmm(m.createdAt) })));
+    h('div', { class: 'pufak' }, body(m.text), h('span', { class: 'vaqt', text: hhmm(m.createdAt || new Date().toISOString()) })));
 }
 
 function typing() {
@@ -92,6 +104,13 @@ function typing() {
 
 const toEnd = () => { list.scrollTop = list.scrollHeight; };
 
+function thinking(on) {
+  $('#avatar').classList.toggle('o-ylaydi', on);
+  const s = $('#holat');
+  s.classList.toggle('faol', on);
+  s.textContent = on ? 'yozmoqda…' : 'AI ustoz · kitobingiz bo‘yicha';
+}
+
 /** Adds the messages not shown yet; with `animate` the mentor's lines come after a short "typing…". */
 async function show(messages, animate) {
   for (const m of messages) {
@@ -99,9 +118,9 @@ async function show(messages, animate) {
     S.shown.add(m.id);
     if (animate && m.role === 'ai') {
       const t = typing();
-      list.append(t); toEnd();
+      thinking(true); list.append(t); toEnd();
       await pause(750);
-      t.remove();
+      t.remove(); thinking(false);
     }
     list.append(bubble(m));
     toEnd();
@@ -109,40 +128,88 @@ async function show(messages, animate) {
 }
 
 /* ---------- pastki qism ---------- */
+function lock(on) {
+  S.busy = on;
+  acts.querySelectorAll('button').forEach((b) => { b.disabled = on; });
+  chips.querySelectorAll('button').forEach((b) => { b.disabled = on; });
+  input.disabled = on;
+  sendBtn.disabled = on || !input.value.trim();
+}
+
 function actions(ask) {
-  clear(foot);
-  if (!ask) {
-    foot.append(h('p', { class: 'eslatma', text: 'Yangi mashq bo‘lganda ustoz bildirishnoma yuboradi 🔔' }));
-    return;
+  S.ask = ask;
+  clear(acts);
+  acts.hidden = !ask;
+  if (ask) {
+    const mk = (cls, label, done) => h('button', { class: `btn ${cls}`, type: 'button', text: label, onclick: () => answer(done) });
+    acts.append(mk('ikkinchi', 'Hali yo‘q', false), mk('asosiy', 'Bajardim ✅', true));
   }
-  const mk = (cls, label, done) => h('button', { class: `btn ${cls}`, type: 'button', text: label, onclick: () => answer(done) });
-  foot.append(h('div', { class: 'sora' }, mk('ikkinchi', 'Hali yo‘q', false), mk('asosiy', 'Bajardim ✅', true)));
+  if (!chips.firstChild) {
+    for (const [label, text] of CHIPS) chips.append(h('button', { class: 'chip', type: 'button', text: label, onclick: () => sendQuestion(text) }));
+  }
+  chips.hidden = false;
+  form.hidden = false;
+}
+
+function hideFooter() {
+  acts.hidden = true; chips.hidden = true; form.hidden = true;
 }
 
 async function answer(done) {
   if (S.busy) return;
-  S.busy = true;
-  foot.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+  lock(true);
   try {
     const d = await api('/reply', { done });
-    // the student's own line first, then the mentor's answer after a short "typing…"
     await show(d.messages.filter((m) => m.role === 'student'), false);
     await show(d.messages.filter((m) => m.role === 'ai'), true);
     actions(d.ask);
   } catch (e) {
     toast(e.text || 'Kechirasiz, hozir bog‘lanib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.');
-    foot.querySelectorAll('button').forEach((b) => { b.disabled = false; });
-  } finally { S.busy = false; }
+  } finally { lock(false); }
 }
+
+/** A typed question: the student's line appears at once, the mentor "thinks", then answers from the unit's rule. */
+async function sendQuestion(text) {
+  text = String(text || '').trim();
+  if (!text || S.busy) return;
+  lock(true);
+  input.value = ''; autosize();
+  const mine = bubble({ role: 'student', text }, true);
+  list.append(mine);
+  const t = typing();
+  thinking(true); list.append(t); toEnd();
+  try {
+    const d = await api('/ask', { text });
+    mine.remove(); t.remove(); thinking(false);
+    await show(d.messages, false);
+    actions(d.ask);
+  } catch (e) {
+    mine.remove(); t.remove(); thinking(false);
+    input.value = text; autosize();
+    toast(e.text || 'Kechirasiz, hozir javob bera olmadim. Birozdan keyin qayta yozib ko‘ring.');
+  } finally { lock(false); input.focus({ preventScroll: true }); }
+}
+
+function autosize() {
+  input.style.height = 'auto';
+  input.style.height = `${Math.min(input.scrollHeight, 112)}px`;
+  sendBtn.disabled = S.busy || !input.value.trim();
+}
+input.addEventListener('input', autosize);
+input.addEventListener('keydown', (e) => {
+  // kompyuterda Enter yuboradi; telefonda Enter — yangi qator (yuborish tugmasi bor)
+  if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); sendQuestion(input.value); }
+});
+form.addEventListener('submit', (e) => { e.preventDefault(); sendQuestion(input.value); });
 
 /* ---------- boshlash ---------- */
 function intro(d) {
-  clear(list); clear(foot);
+  clear(list); hideFooter();
   const book = d.book && d.book.title ? d.book.title : 'ingliz tili kitobi';
   list.append(h('div', { class: 'bosh-karta' },
     h('div', { class: 'e', text: '📘' }),
     h('h2', { text: `Salom, ${d.name || 'do‘stim'}!` }),
-    h('p', { text: `Men kitob bo‘yicha ustoz yordamchingizman. Har kuni “${book}” dan mashq aytaman — siz kitobdan bajarib, “bajardim” deb bosasiz.` }),
+    h('p', { text: `Men kitob bo‘yicha ustoz yordamchingizman. Har kuni “${book}” dan mashq aytaman, tushunmagan joyingizni tushuntiraman.` }),
     h('button', { class: 'btn asosiy', type: 'button', text: 'Boshlaymiz', onclick: start })));
 }
 
@@ -151,7 +218,7 @@ async function start() {
 }
 
 function fail(e) {
-  clear(list); clear(foot);
+  clear(list); hideFooter();
   const expired = e && e.status === 401;
   const closed = e && e.status === 403;
   list.append(h('div', { class: 'bosh-karta' },

@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F6F4EF">
 <title>Kitob ustozi</title>
-<link rel="stylesheet" href="/kitob.css?v=3">
+<link rel="stylesheet" href="/kitob.css?v=4">
 </head>
 <body>
 <div class="app">
@@ -14,16 +14,27 @@
     <button class="orqa" id="btnOrqa" type="button" aria-label="Kurslarga qaytish">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
     </button>
-    <div class="avatar" aria-hidden="true">📘</div>
+    <div class="avatar" id="avatar" aria-hidden="true">📘<i class="nuqta"></i></div>
     <div class="nom">
       <h1>Kitob ustozi</h1>
-      <small id="kitobNom">AI yordamchi</small>
+      <small id="holat">AI ustoz · kitobingiz bo‘yicha</small>
     </div>
   </header>
+
   <main class="xabarlar" id="list" aria-live="polite"></main>
-  <footer class="past" id="foot"></footer>
+
+  <footer class="past" id="foot">
+    <div class="sora" id="acts" hidden></div>
+    <div class="chiplar" id="chips" hidden></div>
+    <form class="yoz" id="askForm" autocomplete="off" hidden>
+      <textarea id="askText" rows="1" maxlength="400" placeholder="Savolingizni yozing…" aria-label="Savolingiz"></textarea>
+      <button class="yubor" id="askBtn" type="submit" aria-label="Yuborish" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script src="/kitob.js?v=3" defer></script>
+<script src="/kitob.js?v=4" defer></script>
 </body>
 </html>
