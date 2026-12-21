@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F6F4EF">
+<title>Uyga vazifa — kitob</title>
+<link rel="stylesheet" href="/kitob.css?v=2">
+</head>
+<body>
+<div class="app">
+  <header class="bosh">
+    <button class="orqa" id="btnOrqa" type="button" aria-label="Kurslarga qaytish">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+    </button>
+    <div>
+      <small id="kitobNom">Kitob</small>
+      <h1>Uyga vazifa</h1>
+    </div>
+  </header>
+  <main id="view" aria-live="polite"></main>
+</div>
+
+<!-- Vazifani bajarish -->
+<section class="vazifa-oyna" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
+  <div class="vo-bosh">
+    <button class="orqa" id="btnYop" type="button" aria-label="Yopish">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+    </button>
+    <b id="shTitle"></b>
+  </div>
+  <div class="vo-tana" id="shBody"></div>
+  <div class="vo-past" id="shFoot"></div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="/kitob.js?v=2" defer></script>
+</body>
+</html>
