@@ -1425,15 +1425,14 @@ button.tarif[aria-pressed="true"]{border-color:var(--teal);background:var(--teal
   let kitobH = null, kitobVaqt = 0;
   function kitobKartHtml(d){
     const url = '/kitob.html?t=' + encodeURIComponent(KALIT);
-    const soni = d.enrolled ? d.open.length : 0;
-    const izoh = !d.enrolled ? 'Kitobdan kichik vazifalar — javobingiz shu zahoti tekshiriladi'
-      : soni ? soni + ' ta vazifa sizni kutmoqda' : 'Hozircha yangi vazifa yo‘q — ustoz chatda yozadi';
-    return '<a class="kitob-a" href="' + esc(url) + '"><span class="kk-e" aria-hidden="true">📘</span><span class="kk-i"><small>UYGA VAZIFA</small><b>Kitob bo‘yicha vazifalar</b><span>' + esc(izoh) + '</span></span><span class="kk-o">' + (soni ? 'Bajarish' : 'Ochish') + ' ›</span></a>';
+    const soni = d.enrolled ? d.open : 0;
+    const izoh = !d.enrolled ? 'Har kuni kitobdan bitta mashq — ustoz eslatib turadi'
+      : soni ? soni + ' ta mashq sizni kutmoqda' : 'Hozircha yangi mashq yo‘q — ustoz yozadi';
+    return '<a class="kitob-a" href="' + esc(url) + '"><span class="kk-e" aria-hidden="true">📘</span><span class="kk-i"><small>KITOB USTOZI</small><b>Uyga vazifa</b><span>' + esc(izoh) + '</span></span><span class="kk-o">' + (soni ? 'Ochish' : 'Suhbat') + ' ›</span></a>';
   }
   function kitobQoy(){
     document.querySelectorAll('#kitobKart, .kitob-ust').forEach((x) => x.remove());
     if (!kitobH || !holat || holat.bosqich === 'eskirgan' || !kalitli()) return;
-    if (!kitobH.enrolled && !kitobH.book) return; // kitob hali tayyor emas
     const html = '<div class="b-kart kitob-k" id="kitobKart">' + kitobKartHtml(kitobH) + '</div>';
     const ichi = document.querySelector('#bosqich:not([hidden]) .b-ichi');
     if (ichi) {
@@ -1449,7 +1448,7 @@ button.tarif[aria-pressed="true"]{border-color:var(--teal);background:var(--teal
     if (!kalitli() || !h || h.bosqich === 'eskirgan' || Date.now() - kitobVaqt < 60000) return;
     kitobVaqt = Date.now();
     try {
-      const r = await fetch(KAPI + '/book-mentor/page/todo?t=' + encodeURIComponent(KALIT));
+      const r = await fetch(KAPI + '/book-mentor/page/status?t=' + encodeURIComponent(KALIT));
       kitobH = r.ok ? await r.json() : null;
     } catch (e) { return; }
     document.querySelectorAll('.kitob-ust').forEach((x) => x.remove());

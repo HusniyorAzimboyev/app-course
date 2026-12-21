@@ -1,6 +1,7 @@
-/* Uyga vazifa (kitob) — chatdagi AI ustoz bergan vazifalar ro'yxati va ularni bajarish.
- * Kurslar tab'idagi sahifa kaliti (?t=) bilan kiradi — ilovani yangilash shart emas. Javoblar serverda kodda
- * tekshiriladi. Savol-javob chatda qoladi. Barcha matnlar textContent bilan qo'yiladi (XSS yo'q). */
+/* Kitob ustozi — AI ustoz bilan alohida suhbat. AI faqat kitobdan qaysi mashqni bajarishni aytadi va "bajardingizmi?" deb
+ * so'raydi; o'quvchi ikki tugmadan birini bosadi. Matn yozish ham, tekshirish ham yo'q.
+ * Kurslar tab'idagi sahifa kaliti (?t=) bilan kiradi — ilovani yangilash shart emas. Barcha matnlar textContent bilan
+ * qo'yiladi (XSS yo'q). */
 'use strict';
 
 const Q = new URLSearchParams(location.search);
@@ -16,8 +17,9 @@ const KAPI = /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)$/.test(location.hostn
   ? `${location.protocol}//${location.hostname}:8000/api` : 'https://ai.myteacher.uz/api';
 
 const $ = (s) => document.querySelector(s);
-const view = $('#view');
-const S = { task: null, data: null, answers: {}, graded: false, busy: false };
+const list = $('#list');
+const foot = $('#foot');
+const S = { shown: new Set(), busy: false };
 
 function h(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -26,13 +28,13 @@ function h(tag, props, ...kids) {
     if (k === 'class') e.className = v;
     else if (k === 'text') e.textContent = v;
     else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-    else if (k === 'style') e.style.cssText = v;
     else e.setAttribute(k, v === true ? '' : v);
   }
   for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
   return e;
 }
 const clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); };
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function toast(msg, ms = 2600) {
   const t = $('#toast');
@@ -40,194 +42,148 @@ function toast(msg, ms = 2600) {
   clearTimeout(toast._t);
   toast._t = setTimeout(() => { t.hidden = true; }, ms);
 }
-const msgOf = (e, fallback) => (e && e.data && e.data.message) || fallback;
 
 async function api(path, body) {
   if (!TOKEN) throw Object.assign(new Error('token'), { status: 401 });
-  const url = `${KAPI}/book-mentor/page${path}${body ? '' : `${path.includes('?') ? '&' : '?'}t=${encodeURIComponent(TOKEN)}`}`;
+  const url = `${KAPI}/book-mentor/page${path}${body ? '' : `?t=${encodeURIComponent(TOKEN)}`}`;
   const r = await fetch(url, body
     ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, t: TOKEN }) }
     : undefined);
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error('xato'), { status: r.status, data: { message: Array.isArray(d.message) ? '' : d.message } });
+  if (!r.ok) throw Object.assign(new Error('xato'), { status: r.status, text: Array.isArray(d.message) ? '' : d.message });
   return d;
 }
 
-/* ---------- ro'yxat ---------- */
-function holat(emoji, title, text, btn) {
-  clear(view);
-  view.append(h('div', { class: 'karta holat' }, h('div', { class: 'e', text: emoji }), h('h2', { text: title }), h('p', { text }), btn || null));
+const hhmm = (iso) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit', hour12: false });
+};
+
+/* ---------- xabarlar ---------- */
+// "📘 Unit — 3-mashq / Kitobning 7–14-betlarida: “…” / Daftaringizga …" qismi alohida karta bo'lib chiqadi
+function body(text) {
+  const out = [];
+  for (const part of String(text).split(/\n{2,}/)) {
+    const lines = part.split('\n');
+    if (lines[0].startsWith('📘')) {
+      out.push(h('div', { class: 'mashq' },
+        h('b', { text: lines[0].replace(/^📘\s*/, '') }),
+        lines[1] ? h('span', { class: 'j', text: lines[1] }) : null,
+        lines[2] ? h('span', { class: 'k', text: lines[2] }) : null));
+    } else {
+      out.push(h('p', { text: part }));
+    }
+  }
+  return out;
+}
+
+function bubble(m) {
+  const ai = m.role === 'ai';
+  return h('div', { class: `qator ${ai ? 'ai' : 'men'}` },
+    ai ? h('span', { class: 'mini', 'aria-hidden': 'true', text: '📘' }) : null,
+    h('div', { class: 'pufak' }, body(m.text), h('span', { class: 'vaqt', text: hhmm(m.createdAt) })));
+}
+
+function typing() {
+  return h('div', { class: 'qator ai' },
+    h('span', { class: 'mini', 'aria-hidden': 'true', text: '📘' }),
+    h('div', { class: 'pufak yozmoqda', 'aria-label': 'Ustoz yozmoqda' }, h('i'), h('i'), h('i')));
+}
+
+const toEnd = () => { list.scrollTop = list.scrollHeight; };
+
+/** Adds the messages not shown yet; with `animate` the mentor's lines come after a short "typing…". */
+async function show(messages, animate) {
+  for (const m of messages) {
+    if (S.shown.has(m.id)) continue;
+    S.shown.add(m.id);
+    if (animate && m.role === 'ai') {
+      const t = typing();
+      list.append(t); toEnd();
+      await pause(750);
+      t.remove();
+    }
+    list.append(bubble(m));
+    toEnd();
+  }
+}
+
+/* ---------- pastki qism ---------- */
+function actions(ask) {
+  clear(foot);
+  if (!ask) {
+    foot.append(h('p', { class: 'eslatma', text: 'Yangi mashq bo‘lganda ustoz bildirishnoma yuboradi 🔔' }));
+    return;
+  }
+  const mk = (cls, label, done) => h('button', { class: `btn ${cls}`, type: 'button', text: label, onclick: () => answer(done) });
+  foot.append(h('div', { class: 'sora' }, mk('ikkinchi', 'Hali yo‘q', false), mk('asosiy', 'Bajardim ✅', true)));
+}
+
+async function answer(done) {
+  if (S.busy) return;
+  S.busy = true;
+  foot.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+  try {
+    const d = await api('/reply', { done });
+    // the student's own line first, then the mentor's answer after a short "typing…"
+    await show(d.messages.filter((m) => m.role === 'student'), false);
+    await show(d.messages.filter((m) => m.role === 'ai'), true);
+    actions(d.ask);
+  } catch (e) {
+    toast(e.text || 'Kechirasiz, hozir bog‘lanib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.');
+    foot.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+  } finally { S.busy = false; }
+}
+
+/* ---------- boshlash ---------- */
+function intro(d) {
+  clear(list); clear(foot);
+  const book = d.book && d.book.title ? d.book.title : 'ingliz tili kitobi';
+  list.append(h('div', { class: 'bosh-karta' },
+    h('div', { class: 'e', text: '📘' }),
+    h('h2', { text: `Salom, ${d.name || 'do‘stim'}!` }),
+    h('p', { text: `Men kitob bo‘yicha ustoz yordamchingizman. Har kuni “${book}” dan mashq aytaman — siz kitobdan bajarib, “bajardim” deb bosasiz.` }),
+    h('button', { class: 'btn asosiy', type: 'button', text: 'Boshlaymiz', onclick: start })));
+}
+
+async function start() {
+  try { await render(await api('/enroll', {}), true); } catch (e) { fail(e); }
+}
+
+function fail(e) {
+  clear(list); clear(foot);
+  const expired = e && e.status === 401;
+  const closed = e && e.status === 403;
+  list.append(h('div', { class: 'bosh-karta' },
+    h('div', { class: 'e', text: closed ? '🔒' : '😕' }),
+    h('h2', { text: closed ? 'Bu bo‘lim hali ochilmagan' : expired ? 'Sahifa eskirdi' : 'Ulanib bo‘lmadi' }),
+    h('p', { text: closed ? 'Tez orada sizga ham ochiladi.' : expired ? 'Iltimos, Kurslar bo‘limiga qaytib, “Mening dars xonam”ni qayta oching.' : 'Kechirasiz, hozir ulanib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.' }),
+    closed || expired ? null : h('button', { class: 'btn asosiy', type: 'button', text: 'Qayta urinish', onclick: load })));
+}
+
+async function render(d, animate) {
+  if (!d.enrolled) { intro(d); return; }
+  if (list.querySelector('.bosh-karta')) clear(list);
+  await show(d.messages, animate);
+  actions(d.ask);
 }
 
 async function load() {
-  clear(view); view.append(h('div', { class: 'skelet' }), h('div', { class: 'skelet' }), h('div', { class: 'skelet' }));
-  try { render(await api('/todo')); } catch (e) { xato(e); }
+  try { await render(await api('/chat'), false); } catch (e) { fail(e); }
 }
 
-function xato(e) {
-  if (e.status === 401) return holat('🔒', 'Sahifani qayta oching', 'Kurslar bo‘limidan qayta kiring — vazifalar shu yerda turibdi.');
-  if (e.status === 403) return holat('📘', 'Tez orada', msgOf(e, 'Bu bo‘lim hozircha hamma uchun ochilmagan.'));
-  holat('📡', 'Aloqa uzildi', 'Internetni tekshirib, qayta urinib ko‘ring.', h('button', { class: 'btn', type: 'button', onclick: load, text: 'Qayta urinish' }));
-}
-
-function render(d) {
-  $('#kitobNom').textContent = (d.book && d.book.title) || 'Kitob';
-  clear(view);
-  if (!d.enrolled) {
-    if (!d.book) return holat('📚', 'Kitob tez orada', 'Kitob tayyor bo‘lishi bilan vazifalar shu yerda chiqadi.');
-    return view.append(h('div', { class: 'karta' },
-      h('h2', { text: `Salom, ${d.name}!` }),
-      h('p', { class: 'mut', text: 'Ustoz sizga kitobdan kichik vazifalar beradi: chatda yozadi, bu yerda esa ro‘yxati turadi. Javobingiz shu zahoti tekshiriladi.' }),
-      h('button', { class: 'btn', type: 'button', style: 'margin-top:16px', text: 'Boshlaymiz', onclick: async (ev) => {
-        ev.currentTarget.disabled = true;
-        try { render(await api('/enroll', {})); } catch (e) { ev.currentTarget.disabled = false; toast(msgOf(e, 'Boshlab bo‘lmadi, qayta urinib ko‘ring')); }
-      } })));
-  }
-
-  view.append(h('div', { class: 'qism', text: `Bajarish kerak${d.open.length ? ` · ${d.open.length}` : ''}` }));
-  if (!d.open.length) {
-    view.append(h('div', { class: 'karta holat' }, h('div', { class: 'e', text: '🙂' }), h('h2', { text: 'Hozircha vazifa yo‘q' }),
-      h('p', { text: `${d.name}, yangi vazifani ustoz chatda yozadi — bu yerda ham ko‘rinadi.` })));
-  } else {
-    view.append(h('div', { class: 'ro' }, ...d.open.map(vazifaQator)));
-  }
-  if (d.done.length) {
-    view.append(h('div', { class: 'qism', text: 'Bajarilgan' }), h('div', { class: 'ro' }, ...d.done.map(vazifaQator)));
-  }
-  view.append(h('p', { class: 'izoh', text: 'Savolingiz bo‘lsa — ustozga chatda yozing 💬' }));
-}
-
-function vazifaQator(t) {
-  const done = t.status === 'done';
-  return h('button', { class: `vz${done ? ' bajarilgan' : ''}`, type: 'button', onclick: () => openTask(t) },
-    h('span', { class: 'belgi', 'aria-hidden': 'true', text: done ? '✓' : '' }),
-    h('span', { class: 'matn' }, h('b', { text: t.instruction || `${t.mission}-mashq` }), h('span', { text: `${t.unit}-bo‘lim · ${t.unitTitle} · ${t.questions} ta savol` })),
-    done && t.score != null ? h('span', { class: `ball${t.score < 60 ? ' past' : ''}`, text: `${t.score}%` }) : h('span', { class: 'o', 'aria-hidden': 'true', text: '›' }));
-}
-
-/* ---------- vazifani bajarish ---------- */
-async function openTask(t) {
-  S.task = t;
-  try { S.data = await api(`/mission/${t.unit}/${t.mission}`); } catch (e) { return toast(msgOf(e, 'Ochib bo‘lmadi, qayta urinib ko‘ring')); }
-  S.answers = {}; S.graded = false;
-  $('#sheet').hidden = false; document.body.style.overflow = 'hidden';
-  renderTask();
-}
-function closeTask() { $('#sheet').hidden = true; document.body.style.overflow = ''; load(); }
-$('#btnYop').addEventListener('click', () => {
-  if (!S.graded && filled() > 0 && !confirm('Chiqsangiz, yozganlaringiz saqlanmaydi. Chiqamizmi?')) return;
-  closeTask();
-});
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#sheet').hidden) $('#btnYop').click(); });
-
-const filled = () => S.data.items.filter((it) => (S.answers[it.n] || '').replace(/[|\s]/g, '') !== '').length;
-
-function renderTask() {
-  const d = S.data, body = $('#shBody'), foot = $('#shFoot');
-  clear(body); clear(foot);
-  $('#shTitle').textContent = `${d.unit}-bo‘lim · ${d.unitTitle}`;
-  if (d.rule) {
-    body.append(h('div', { class: 'qoida' }, h('b', { text: 'Qoida' }), h('div', { text: d.rule }),
-      d.examples && d.examples.length ? h('div', { class: 'mis', text: d.examples.slice(0, 2).join('  ·  ') }) : null));
-  }
-  body.append(h('div', { class: 'topshiriq', text: d.instruction }));
-  S.nodes = new Map();
-  for (const it of d.items) {
-    const kart = h('div', { class: 'savol' }, savolSatri(it));
-    if (it.options && it.options.length) {
-      const vs = h('div', { class: 'variantlar', role: 'group', 'aria-label': 'Variantlar' });
-      for (const o of it.options) {
-        vs.append(h('button', { class: 'variant', type: 'button', text: o, onclick: (ev) => {
-          if (S.graded) return;
-          S.answers[it.n] = o;
-          vs.querySelectorAll('.variant').forEach((b) => { b.classList.toggle('tanlangan', b === ev.currentTarget); b.setAttribute('aria-pressed', String(b === ev.currentTarget)); });
-          const slot = kart.querySelector('.slot'); if (slot) { slot.textContent = o; slot.classList.remove('bosh'); }
-          sync();
-        } }));
-      }
-      kart.append(vs);
-    }
-    S.nodes.set(it.n, kart); body.append(kart);
-  }
-  const btn = h('button', { class: 'btn', type: 'button', id: 'btnTekshir', text: 'Tekshirish', disabled: true, onclick: submit });
-  foot.append(btn);
-  function sync() {
-    const k = filled();
-    btn.disabled = k === 0 || S.busy;
-    btn.textContent = k === d.items.length ? 'Tekshirish' : `Tekshirish (${k}/${d.items.length})`;
-  }
-  S.sync = sync; sync();
-  const first = body.querySelector('input.gap'); if (first) setTimeout(() => first.focus({ preventScroll: true }), 80);
-}
-
-/** savol matni: "___" o'rniga yozish joyi; variantli savolda — bo'sh slot */
-function savolSatri(it) {
-  const row = h('div', { class: 'sb' }, h('span', { class: 'n', text: String(it.n) }));
-  const text = h('div', { class: 'sm' });
-  const parts = String(it.prompt || '').split(/_{2,}/);
-  const hasOptions = it.options && it.options.length;
-  const blanks = hasOptions ? 1 : Math.max(it.blanks || 1, parts.length - 1, 1);
-  const vals = new Array(blanks).fill('');
-  const push = () => { S.answers[it.n] = vals.map((v) => v.trim()).join(' | '); if (S.sync) S.sync(); };
-  const mkInput = (i) => h('input', {
-    class: 'gap', type: 'text', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'next',
-    'aria-label': `${it.n}-savol, ${i + 1}-bo‘sh joy`, style: `--w:${blanks > 2 ? 70 : 96}px`,
-    oninput: (ev) => { vals[i] = ev.target.value; push(); },
-    onkeydown: (ev) => {
-      if (ev.key !== 'Enter') return;
-      ev.preventDefault();
-      const all = [...document.querySelectorAll('#shBody input.gap')], k = all.indexOf(ev.target);
-      if (all[k + 1]) all[k + 1].focus(); else { ev.target.blur(); const b = $('#btnTekshir'); if (b && !b.disabled) b.focus(); }
-    },
-  });
-  if (hasOptions) {
-    parts.forEach((p, i) => { text.append(p); if (i < parts.length - 1) text.append(h('span', { class: 'slot bosh', text: '___' })); });
-    if (parts.length === 1) text.append(' ', h('span', { class: 'slot bosh', text: '___' }));
-  } else if (parts.length === 1) {
-    text.append(parts[0], ' ', mkInput(0));
-  } else {
-    let bi = 0;
-    parts.forEach((p, i) => { text.append(p); if (i < parts.length - 1) text.append(mkInput(bi++)); });
-    while (bi < blanks) text.append(' ', mkInput(bi++));
-  }
-  row.append(text);
-  return row;
-}
-
-async function submit() {
-  if (S.busy || S.graded) return;
-  S.busy = true;
-  const btn = $('#btnTekshir'); btn.disabled = true; btn.textContent = 'Tekshirilmoqda…';
+/** New lines from the mentor arrive while the page is open (the push brings the student back here too). */
+async function refresh() {
+  if (S.busy || document.hidden || !TOKEN || list.querySelector('.bosh-karta')) return;
   try {
-    const r = await api('/answer', { unit: S.data.unit, mission: S.data.no, answers: S.answers });
-    S.graded = true; S.busy = false;
-    showResult(r);
-  } catch (e) {
-    S.busy = false; btn.disabled = false; btn.textContent = 'Tekshirish';
-    toast(msgOf(e, 'Tekshirib bo‘lmadi — qayta bosing 🙏'));
-  }
+    const d = await api('/chat');
+    if (d.enrolled) { await show(d.messages, true); actions(d.ask); }
+  } catch { /* the next tick tries again */ }
 }
 
-function showResult(r) {
-  const body = $('#shBody'), foot = $('#shFoot');
-  document.querySelectorAll('#shBody input, #shBody .variant').forEach((el) => { el.disabled = true; });
-  for (const it of r.items) {
-    const kart = S.nodes.get(it.n); if (!kart) continue;
-    kart.classList.add(it.ok ? 'togri' : 'xato');
-    kart.append(it.ok
-      ? h('div', { class: 'javob t', text: '✓ To‘g‘ri' })
-      : h('div', { class: 'javob x' }, 'To‘g‘ri javob: ', h('em', { text: String(it.answer || '').replace(/\s*\|\s*/g, ', ') })));
-  }
-  const nom = r.score === 100 ? 'Hammasi to‘g‘ri, barakalla!' : r.score >= 60 ? 'Yaxshi natija' : 'Yana bir urinib ko‘ramizmi?';
-  const izoh = r.score === 100 ? 'Vazifa bajarildi ✓' : r.score >= 60 ? 'Xatolarni ko‘rib chiqing — vazifa bajarildi ✓' : 'Qoidani yana bir o‘qib, qayta urinib ko‘rishingiz mumkin.';
-  body.prepend(h('div', { class: 'natija', role: 'status' }, h('h3', { text: nom }), h('p', { text: `${r.correct} / ${r.total} to‘g‘ri (${r.score}%) · ${izoh}` })));
-  body.scrollTo({ top: 0 });
-  clear(foot);
-  if (r.score < 100) foot.append(h('button', { class: 'btn och', type: 'button', text: 'Qayta urinish', onclick: () => { S.answers = {}; S.graded = false; renderTask(); } }));
-  foot.append(h('button', { class: 'btn', type: 'button', text: 'Ro‘yxatga qaytish', onclick: closeTask }));
-}
-
-/* ---------- orqaga: Kurslar sahifasiga ---------- */
-$('#btnOrqa').addEventListener('click', () => { location.href = TOKEN ? `/?t=${encodeURIComponent(TOKEN)}` : '/'; });
-
+$('#btnOrqa').addEventListener('click', () => {
+  if (history.length > 1) history.back(); else location.href = `/?t=${encodeURIComponent(TOKEN)}`;
+});
+document.addEventListener('visibilitychange', refresh);
+setInterval(refresh, 30000);
 load();
