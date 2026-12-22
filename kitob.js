@@ -1,5 +1,5 @@
 /* Kitob ustozi — AI ustoz bilan alohida suhbat. AI kitobdan qaysi mashqni bajarishni aytadi va "bajardingizmi?" deb
- * so'raydi (ikki tugma); tushunmagan joyini o'quvchi yozib so'raydi — AI qoida va misollar asosida javob beradi.
+ * so'raydi; o'quvchi shunchaki yozadi — "bajardim" / "hali yo'q" yoki savol (AI qoida va misollar asosida javob beradi).
  * Kurslar tab'idagi sahifa kaliti (?t=) bilan kiradi — ilovani yangilash shart emas. Barcha matnlar textContent bilan
  * qo'yiladi (XSS yo'q). */
 'use strict';
@@ -18,12 +18,11 @@ const KAPI = /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)$/.test(location.hostn
 
 const $ = (s) => document.querySelector(s);
 const list = $('#list');
-const acts = $('#acts');
 const chips = $('#chips');
 const form = $('#askForm');
 const input = $('#askText');
 const sendBtn = $('#askBtn');
-const S = { shown: new Set(), busy: false, ask: false };
+const S = { shown: new Set(), busy: false, open: false, day: '' };
 
 // Tez savollar: bosilganda shu matn yuboriladi
 const CHIPS = [
@@ -71,7 +70,69 @@ const hhmm = (iso) => {
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit', hour12: false });
 };
 
+/* ---------- bulutcha ---------- */
+// Faqat ko'rinish: serverga ham, AI'ga ham so'rov yubormaydi.
+const bulut = $('#bulut');
+const maslahat = $('#maslahat');
+const tinch = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HINT_AFTER_MS = 20000;
+const Bulut = {
+  state: '', timer: 0, hintShown: false,
+  look(x, y) { bulut.style.setProperty('--lx', x); bulut.style.setProperty('--ly', y); },
+  /** '' (atrofga qaraydi) | 'oqiydi' | 'oylaydi' | 'xursand' */
+  set(state, ms) {
+    clearTimeout(this.timer);
+    this.state = state;
+    bulut.dataset.holat = state;
+    if (state === 'oqiydi') this.look(0, 1.4);
+    else if (state === 'oylaydi') this.look(.9, -1.3);
+    else this.look(0, 0);
+    if (ms) this.timer = setTimeout(() => this.set(''), ms);
+  },
+  hint(on) { maslahat.hidden = !on; },
+};
+// bo'sh turganda atrofga qaraydi
+(function around() {
+  if (!Bulut.state && !tinch) {
+    const spots = [[0, 0], [-1.3, 0], [1.3, 0], [-1, -.8], [1, .9], [0, 1.2]];
+    const [x, y] = spots[Math.floor(Math.random() * spots.length)];
+    Bulut.look(x, y);
+  }
+  setTimeout(around, 1100 + Math.random() * 1700);
+})();
+/** O'quvchi jim qolsa, bir marta "Yordam kerakmi?" deydi. */
+let idle = 0;
+function waitForStudent() {
+  clearTimeout(idle);
+  Bulut.hint(false);
+  idle = setTimeout(() => {
+    if (Bulut.hintShown || chips.hidden || S.busy || input.value) return;
+    Bulut.hintShown = true;
+    Bulut.hint(true);
+  }, HINT_AFTER_MS);
+}
+function offerHelp() {
+  Bulut.hint(false);
+  if (chips.hidden) return;
+  chips.classList.remove('chaqir'); void chips.offsetWidth; chips.classList.add('chaqir');
+}
+bulut.addEventListener('click', () => { if (maslahat.hidden) Bulut.hint(true); else offerHelp(); });
+maslahat.addEventListener('click', offerHelp);
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.bulut-joy')) waitForStudent(); });
+waitForStudent();
+
 /* ---------- xabarlar ---------- */
+/** "Bugun" / "Kecha" / "21.12" — tarixda faqat soat ko'rinsa, kechagi xabar bugungidek tuyuladi. */
+function dayLabel(iso) {
+  const d = iso ? new Date(iso) : new Date();
+  if (Number.isNaN(d.getTime())) return '';
+  const same = (x) => d.toDateString() === x.toDateString();
+  const now = new Date();
+  if (same(now)) return 'Bugun';
+  if (same(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))) return 'Kecha';
+  return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
 // "📘 Unit — 3-mashq / Kitobning 7–14-betlarida: “…” / Kitobdagi … savollarni …" qismi yopishqoq qog'oz bo'lib chiqadi
 function body(text) {
   const out = [];
@@ -79,7 +140,8 @@ function body(text) {
     const lines = part.split('\n');
     if (lines[0].startsWith('📘')) {
       out.push(h('div', { class: 'mashq' },
-        h('b', { text: `📌 ${lines[0].replace(/^📘\s*/, '')}` }),
+        // “16-mashq” ikki qatorga bo'linmasin (uzilmas chiziqcha)
+        h('b', { text: `📌 ${lines[0].replace(/^📘\s*/, '').replace(/(\d)-mashq/, '$1\u2011mashq')}` }),
         lines[1] ? h('span', { class: 'j', text: lines[1] }) : null,
         lines[2] ? h('span', { class: 'k', text: lines[2] }) : null));
     } else {
@@ -92,23 +154,30 @@ function body(text) {
 function bubble(m, temp) {
   const ai = m.role === 'ai';
   return h('div', { class: `qator ${ai ? 'ai' : 'men'}${temp ? ' vaqtincha' : ''}` },
-    ai ? h('span', { class: 'mini', 'aria-hidden': 'true', text: '📘' }) : null,
+    ai ? h('span', { class: 'mini', 'aria-hidden': 'true' }) : null,
     h('div', { class: 'pufak' }, body(m.text), h('span', { class: 'vaqt', text: hhmm(m.createdAt || new Date().toISOString()) })));
 }
 
 function typing() {
   return h('div', { class: 'qator ai' },
-    h('span', { class: 'mini', 'aria-hidden': 'true', text: '📘' }),
+    h('span', { class: 'mini', 'aria-hidden': 'true' }),
     h('div', { class: 'pufak yozmoqda', 'aria-label': 'Ustoz yozmoqda' }, h('i'), h('i'), h('i')));
 }
 
 const toEnd = () => { list.scrollTop = list.scrollHeight; };
+/** Tarix ochilganda silliq aylantirishsiz: u yarim yo'lda to'xtab, oxirgi javob ko'rinmay qolishi mumkin. */
+function jumpToEnd() {
+  list.style.scrollBehavior = 'auto';
+  toEnd();
+  list.style.scrollBehavior = '';
+}
 
 function thinking(on) {
-  $('#avatar').classList.toggle('o-ylaydi', on);
+  Bulut.set(on ? 'oylaydi' : '');
+  if (on) Bulut.hint(false);
   const s = $('#holat');
   s.classList.toggle('faol', on);
-  s.textContent = on ? 'yozmoqda…' : 'AI ustoz · kitobingiz bo‘yicha';
+  s.textContent = on ? 'o‘ylayapman…' : 'AI ustoz · kitobingiz bo‘yicha';
 }
 
 /** Adds the messages not shown yet; with `animate` the mentor's lines come after a short "typing…". */
@@ -122,6 +191,8 @@ async function show(messages, animate) {
       await pause(750);
       t.remove(); thinking(false);
     }
+    const day = dayLabel(m.createdAt);
+    if (day && day !== S.day) { S.day = day; list.append(h('div', { class: 'kun', text: day })); }
     list.append(bubble(m));
     toEnd();
   }
@@ -130,45 +201,30 @@ async function show(messages, animate) {
 /* ---------- pastki qism ---------- */
 function lock(on) {
   S.busy = on;
-  acts.querySelectorAll('button').forEach((b) => { b.disabled = on; });
-  chips.querySelectorAll('button').forEach((b) => { b.disabled = on; });
+  chips.querySelectorAll('button').forEach((x) => { x.disabled = on; });
   input.disabled = on;
   sendBtn.disabled = on || !input.value.trim();
 }
 
-function actions(ask) {
-  S.ask = ask;
-  clear(acts);
-  acts.hidden = !ask;
-  if (ask) {
-    const mk = (cls, label, done) => h('button', { class: `btn ${cls}`, type: 'button', text: label, onclick: () => answer(done) });
-    acts.append(mk('ikkinchi', 'Hali yo‘q', false), mk('asosiy', 'Bajardim ✅', true));
-  }
+/** Shows the chips and the text box; `open` — whether a task is still waiting. */
+function composer(open) {
+  const foot = $('#foot');
+  const before = foot.offsetHeight;
+  S.open = open;
   if (!chips.firstChild) {
     for (const [label, text] of CHIPS) chips.append(h('button', { class: 'chip', type: 'button', text: label, onclick: () => sendQuestion(text) }));
   }
   chips.hidden = false;
   form.hidden = false;
+  // pastki qism balandlashsa, oxirgi xabar uning ostida qolib ketmasin
+  if (foot.offsetHeight !== before) toEnd();
 }
 
 function hideFooter() {
-  acts.hidden = true; chips.hidden = true; form.hidden = true;
+  chips.hidden = true; form.hidden = true;
 }
 
-async function answer(done) {
-  if (S.busy) return;
-  lock(true);
-  try {
-    const d = await api('/reply', { done });
-    await show(d.messages.filter((m) => m.role === 'student'), false);
-    await show(d.messages.filter((m) => m.role === 'ai'), true);
-    actions(d.ask);
-  } catch (e) {
-    toast(e.text || 'Kechirasiz, hozir bog‘lanib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.');
-  } finally { lock(false); }
-}
-
-/** A typed question: the student's line appears at once, the mentor "thinks", then answers from the unit's rule. */
+/** What the student typed: the line appears at once, the mentor "thinks", then answers. */
 async function sendQuestion(text) {
   text = String(text || '').trim();
   if (!text || S.busy) return;
@@ -181,8 +237,10 @@ async function sendQuestion(text) {
   try {
     const d = await api('/ask', { text });
     mine.remove(); t.remove(); thinking(false);
+    const closed = S.open && !d.open; // vazifa yopildi — bulutcha xursand bo'ladi
     await show(d.messages, false);
-    actions(d.ask);
+    composer(d.open);
+    if (closed) Bulut.set('xursand', 2300);
   } catch (e) {
     mine.remove(); t.remove(); thinking(false);
     input.value = text; autosize();
@@ -195,7 +253,7 @@ function autosize() {
   input.style.height = `${Math.min(input.scrollHeight, 112)}px`;
   sendBtn.disabled = S.busy || !input.value.trim();
 }
-input.addEventListener('input', autosize);
+input.addEventListener('input', () => { autosize(); Bulut.set('oqiydi', 1200); waitForStudent(); });
 input.addEventListener('keydown', (e) => {
   // kompyuterda Enter yuboradi; telefonda Enter — yangi qator (yuborish tugmasi bor)
   if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); sendQuestion(input.value); }
@@ -232,7 +290,8 @@ async function render(d, animate) {
   if (!d.enrolled) { intro(d); return; }
   if (list.querySelector('.bosh-karta')) clear(list);
   await show(d.messages, animate);
-  actions(d.ask);
+  composer(d.open);
+  if (!animate) jumpToEnd();
 }
 
 async function load() {
@@ -244,7 +303,7 @@ async function refresh() {
   if (S.busy || document.hidden || !TOKEN || list.querySelector('.bosh-karta')) return;
   try {
     const d = await api('/chat');
-    if (d.enrolled) { await show(d.messages, true); actions(d.ask); }
+    if (d.enrolled) { await show(d.messages, true); composer(d.open); }
   } catch { /* the next tick tries again */ }
 }
 

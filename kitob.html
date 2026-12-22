@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#F6F4EF">
+<meta name="theme-color" content="#A8D8FF">
 <title>Kitob ustozi</title>
-<link rel="stylesheet" href="/kitob.css?v=4">
+<link rel="stylesheet" href="/kitob.css?v=9">
 </head>
 <body>
 <div class="app">
@@ -14,7 +14,31 @@
     <button class="orqa" id="btnOrqa" type="button" aria-label="Kurslarga qaytish">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
     </button>
-    <div class="avatar" id="avatar" aria-hidden="true">📘<i class="nuqta"></i></div>
+    <div class="bulut-joy">
+      <button class="bulut" id="bulut" type="button" aria-label="Yordam so‘rash">
+        <svg class="tana" viewBox="0 0 120 92" aria-hidden="true">
+          <defs>
+            <linearGradient id="bRang" gradientUnits="userSpaceOnUse" x1="30" y1="8" x2="80" y2="88">
+              <stop offset="0" stop-color="#e3f4ff"/><stop offset=".55" stop-color="#a9d8fb"/><stop offset="1" stop-color="#79b8ee"/>
+            </linearGradient>
+            <filter id="bMomiq" x="-20%" y="-20%" width="140%" height="140%">
+              <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/>
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .9 0 0 0 -.3" result="tola"/>
+              <feComposite in="tola" in2="d" operator="in" result="t"/>
+              <feMerge><feMergeNode in="d"/><feMergeNode in="t"/></feMerge>
+            </filter>
+          </defs>
+          <g filter="url(#bMomiq)" fill="url(#bRang)">
+            <circle cx="33" cy="54" r="23"/><circle cx="60" cy="40" r="31"/><circle cx="88" cy="54" r="22"/>
+            <rect x="22" y="48" width="76" height="34" rx="17"/>
+          </g>
+          <path class="xatchup" d="M76 8h13v27l-6.5-6-6.5 6z" fill="#f2b632" transform="rotate(14 82 20)"/>
+        </svg>
+        <span class="yuz" aria-hidden="true"><i class="koz"></i><i class="koz"></i><i class="yonoq chap"></i><i class="yonoq ong"></i><i class="ogiz"></i></span>
+      </button>
+      <span class="maslahat" id="maslahat" role="status" hidden>Yordam kerakmi?</span>
+    </div>
     <div class="nom">
       <h1>Kitob ustozi</h1>
       <small id="holat">AI ustoz · kitobingiz bo‘yicha</small>
@@ -24,10 +48,9 @@
   <main class="xabarlar" id="list" aria-live="polite"></main>
 
   <footer class="past" id="foot">
-    <div class="sora" id="acts" hidden></div>
     <div class="chiplar" id="chips" hidden></div>
     <form class="yoz" id="askForm" autocomplete="off" hidden>
-      <textarea id="askText" rows="1" maxlength="400" placeholder="Savolingizni yozing…" aria-label="Savolingiz"></textarea>
+      <textarea id="askText" rows="1" maxlength="400" placeholder="Savol yoki “bajardim” deb yozing…" aria-label="Xabaringiz"></textarea>
       <button class="yubor" id="askBtn" type="submit" aria-label="Yuborish" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
       </button>
@@ -35,6 +58,6 @@
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script src="/kitob.js?v=4" defer></script>
+<script src="/kitob.js?v=9" defer></script>
 </body>
 </html>
