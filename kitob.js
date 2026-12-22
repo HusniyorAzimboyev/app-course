@@ -1,4 +1,4 @@
-/* Kitob ustozi — AI ustoz bilan alohida suhbat. AI kitobdan qaysi mashqni bajarishni aytadi va "bajardingizmi?" deb
+/* Rockie — kitob bo'yicha AI sherik bilan alohida suhbat. AI kitobdan qaysi mashqni bajarishni aytadi va "bajardingizmi?" deb
  * so'raydi; o'quvchi shunchaki yozadi — "bajardim" / "hali yo'q" yoki savol (AI qoida va misollar asosida javob beradi).
  * Kurslar tab'idagi sahifa kaliti (?t=) bilan kiradi — ilovani yangilash shart emas. Barcha matnlar textContent bilan
  * qo'yiladi (XSS yo'q). */
@@ -177,7 +177,7 @@ function thinking(on) {
   if (on) Bulut.hint(false);
   const s = $('#holat');
   s.classList.toggle('faol', on);
-  s.textContent = on ? 'o‘ylayapman…' : 'AI ustoz · kitobingiz bo‘yicha';
+  s.textContent = on ? 'o‘ylayapman…' : 'o‘qishdagi sherigingiz';
 }
 
 /** Adds the messages not shown yet; with `animate` the mentor's lines come after a short "typing…". */
@@ -267,7 +267,7 @@ function intro(d) {
   list.append(h('div', { class: 'bosh-karta' },
     h('div', { class: 'e', text: '📘' }),
     h('h2', { text: `Salom, ${d.name || 'do‘stim'}!` }),
-    h('p', { text: `Men kitob bo‘yicha ustoz yordamchingizman. Har kuni “${book}” dan mashq aytaman, tushunmagan joyingizni tushuntiraman.` }),
+    h('p', { text: `Men Rockie — ingliz tilidagi sherigingizman. Har kuni “${book}” dan mashq aytaman, tushunmagan joyingizni tushuntiraman.` }),
     h('button', { class: 'btn asosiy', type: 'button', text: 'Boshlaymiz', onclick: start })));
 }
 

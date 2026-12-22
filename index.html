@@ -1428,7 +1428,7 @@ button.tarif[aria-pressed="true"]{border-color:var(--teal);background:var(--teal
     const soni = d.enrolled ? d.open : 0;
     const izoh = !d.enrolled ? 'Har kuni kitobdan bitta mashq — ustoz eslatib turadi'
       : soni ? soni + ' ta mashq sizni kutmoqda' : 'Hozircha yangi mashq yo‘q — ustoz yozadi';
-    return '<a class="kitob-a" href="' + esc(url) + '"><span class="kk-e" aria-hidden="true">📘</span><span class="kk-i"><small>KITOB USTOZI</small><b>Uyga vazifa</b><span>' + esc(izoh) + '</span></span><span class="kk-o">' + (soni ? 'Ochish' : 'Suhbat') + ' ›</span></a>';
+    return '<a class="kitob-a" href="' + esc(url) + '"><span class="kk-e" aria-hidden="true">📘</span><span class="kk-i"><small>ROCKIE</small><b>Uyga vazifa</b><span>' + esc(izoh) + '</span></span><span class="kk-o">' + (soni ? 'Ochish' : 'Suhbat') + ' ›</span></a>';
   }
   function kitobQoy(){
     document.querySelectorAll('#kitobKart, .kitob-ust').forEach((x) => x.remove());
