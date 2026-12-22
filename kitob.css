@@ -138,7 +138,7 @@ h1,h2,p{margin:0}
 /* ovozni bir marta tanlash */
 .tanlov{position:fixed;inset:0;z-index:12;display:flex;align-items:flex-end;justify-content:center;background:rgba(12,35,64,.45)}
 .tanlov[hidden]{display:none}
-.tanlov-ichi{width:100%;max-width:560px;display:flex;flex-direction:column;gap:12px;padding:22px 20px calc(18px + var(--safe-b));border-radius:26px 26px 0 0;background:#fff;text-align:center}
+.tanlov-ichi{width:100%;max-width:560px;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:22px 20px calc(18px + var(--safe-b));border-radius:26px 26px 0 0;background:#fff;text-align:center}
 .tanlov h2{font-size:20px}
 .tanlov p{font-size:14px;color:var(--mut)}
 .tanlov-royxat{display:flex;gap:10px}
@@ -180,9 +180,9 @@ h1,h2,p{margin:0}
 .q-tugma .tugat svg{fill:#fff;transform:rotate(135deg)}
 .q-qaytish{flex:none;width:100%;min-height:48px;border-radius:999px;background:var(--btn);color:var(--btn-fg);font-weight:650}
 @media (max-height:620px){.q-sahna{min-height:150px}.q-sahna .rakun{width:150px}.halqa{width:130px;height:130px;margin:-65px 0 0 -65px}}
-/* tugmalar doim ko'rinsin: joy yetmasa avval Rockie kichrayadi, uzun matn o'z qutisida aylanadi */
-.q-sahna{flex:1 1 0;min-height:110px}
-.q-sahna .rakun{width:min(76vw,290px,31vh)}
+/* tugmalar doim ko'rinsin: Rockie joyi qisilmaydi (ustiga hech narsa chiqmaydi), uzun matn o'z qutisida aylanadi */
+.q-sahna{flex:1 0 auto;min-height:110px}
+.q-sahna .rakun{width:min(76vw,290px,28vh)}
 .q-matn{flex:0 1 auto;min-height:64px;overflow-y:auto;justify-content:flex-start}
 .q-matn>:first-child{margin-top:auto}
 .q-matn>:last-child{margin-bottom:auto}
@@ -198,7 +198,7 @@ h1,h2,p{margin:0}
 .app .bosh{transition:none}
 .app.orolda .bosh{height:calc(88px + var(--safe-t));padding-top:0;padding-bottom:0}
 .app.orolda .bosh>*{visibility:hidden}
-.orol{position:fixed;z-index:11;left:50%;translate:-50% 0;top:calc(8px + var(--safe-t));width:calc(100% - 16px);max-width:480px;height:72px;display:flex;align-items:center;gap:8px;padding:0 12px 0 8px;border-radius:36px;background:#0c2340;color:#fff;box-shadow:0 16px 32px -14px rgba(5,15,40,.75)}
+.orol{position:fixed;z-index:11;left:50%;translate:-50% 0;top:calc(8px + var(--safe-t) + var(--vv,0px));width:calc(100% - 16px);max-width:480px;height:72px;display:flex;align-items:center;gap:8px;padding:0 12px 0 8px;border-radius:36px;background:#0c2340;color:#fff;box-shadow:0 16px 32px -14px rgba(5,15,40,.75)}
 .orol-och{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:10px;text-align:left;color:inherit}
 .orol-rakun{flex:none;width:58px;height:50px;display:grid;place-items:center}
 .orol-rakun .rakun{width:58px;height:50px}

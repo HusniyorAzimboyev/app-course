@@ -681,7 +681,7 @@ function stopVoice() {
 function clip(sayId) {
   if (!clips.has(sayId)) {
     const url = `${KAPI}/book-mentor/page/call/voice?t=${encodeURIComponent(TOKEN)}&id=${sayId}&v=${voice}`;
-    const got = fetch(url)
+    const got = fetch(url, { signal: limited(20000) })
       .then((r) => {
         if (r.ok) return r.blob();
         noVoice = r.status === 429 ? NO_VOICE.limit : NO_VOICE.xato;
@@ -744,8 +744,15 @@ function keepVoice() {
 
 /* ---------- mikrofon ---------- */
 /** Tugma bosilgan zahoti chaqiriladi (iPhone ovozni faqat shunda ochadi). Ruxsat bo'lmasa Call.mic bo'sh qoladi. */
-async function openMic() {
-  const session = Call.session;
+function openMic() {
+  if (Call.opening?.session !== Call.session) {
+    const opening = { session: Call.session };
+    opening.done = askMic(opening.session).finally(() => { if (Call.opening === opening) Call.opening = null; });
+    Call.opening = opening;
+  }
+  return Call.opening.done;
+}
+async function askMic(session) {
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx || !navigator.mediaDevices?.getUserMedia) return;
   const ctx = new Ctx();
@@ -798,11 +805,18 @@ function record() {
     let chunks = [];
     let before = []; // gap boshi kesilib qolmasin
     let floor = .01; // xonaning shovqini
-    let loudRun = 0; let quiet = 0; let waited = 0; let length = 0; let speaking = false;
-    const finish = (value) => { Call.hear = null; Call.cancelRec = null; done(value); };
+    let loudRun = 0; let quiet = 0; let waited = 0; let length = 0; let speaking = false; let alive = false;
+    // ovoz umuman kelmasa (iPhone ba'zan mikrofonni "uxlatib" qo'yadi) — tugmani bosib uyg'otish so'raladi
+    const stuck = setTimeout(() => {
+      if (alive || Call.muted) return;
+      setMuted(true);
+      toast('Mikrofonni yoqish uchun tugmasini bosing 🎤', 4000);
+    }, 3000);
+    const finish = (value) => { clearTimeout(stuck); Call.hear = null; Call.cancelRec = null; done(value); };
     Call.cancelRec = () => finish(null);
     Call.mic.ctx.resume?.();
     Call.hear = (data, rate) => {
+      alive = true;
       const sec = data.length / rate;
       if (Call.muted) { speaking = false; chunks = []; before = []; loudRun = 0; waited = 0; return; }
       let sum = 0;
@@ -829,12 +843,18 @@ function record() {
 }
 
 /* ---------- suhbat ---------- */
+/** Internet "osilib qolsa", so'rov abadiy kutilmaydi. */
+function limited(ms) {
+  const c = new AbortController();
+  setTimeout(() => c.abort(), ms);
+  return c.signal;
+}
 async function callApi(path, body) {
   const form = body instanceof FormData;
   if (form) body.append('t', TOKEN);
   const r = await fetch(`${KAPI}/book-mentor/page/call/${path}`, form
-    ? { method: 'POST', body }
-    : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: TOKEN }) });
+    ? { method: 'POST', body, signal: limited(30000) }
+    : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: TOKEN }), signal: limited(15000) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error('xato'), { status: r.status, text: Array.isArray(d.message) ? '' : d.message });
   return d;
@@ -897,6 +917,13 @@ async function takeTurn(id, { audio, written }) {
   Call.pending = false;
   if (!alive(id)) return;
   const said = written || d.heard;
+  Call.unheard = said ? 0 : Call.unheard + 1;
+  if (Call.unheard >= 2) {
+    // shovqin yoki uzoqdagi gap: mikrofon o'chadi, o'quvchi tayyor bo'lganda o'zi yoqadi
+    Call.unheard = 0;
+    setMuted(true);
+    toast('Sizni yaxshi eshitmadim. Tinchroq joyda mikrofonni qayta yoqing 🙂', 4500);
+  }
   if (said) Call.history.push({ r: 's', t: said });
   Call.history.push({ r: 'r', t: d.reply });
   if (said && (d.fix || written)) { list.append(checkCard(said, d.fix)); toEnd(); }
@@ -909,7 +936,7 @@ async function turnFailed(e, id, written) {
   if (e.status === 429) { finishCall(e.text); return; }
   const sorry = e.text || 'Kechirasiz, internet uzildi shekilli. Yana bir marta urinib ko‘ring 🙂';
   caption('Rockie', sorry);
-  if (written) { toast(sorry); phase('yozmoqda'); return; }
+  if (written) toast(sorry);
   await pause(1500);
   if (alive(id)) await yourTurn(id);
 }
@@ -946,7 +973,7 @@ async function startCall() {
   const id = ++Call.id;
   Call.turn += 1;
   releaseMic();
-  Object.assign(Call, { seconds: 0, mini: false, done: false, writing: false, pending: false, history: [], said: false });
+  Object.assign(Call, { seconds: 0, mini: false, done: false, writing: false, pending: false, history: [], said: false, unheard: 0 });
   Call.phase = '';
   setMuted(false);
   stopClock();
@@ -1042,7 +1069,14 @@ async function closeCall() {
 
 /** Mikrofon tugmasi: ruxsat hali olinmagan bo'lsa, bosilganda qayta so'raladi. */
 async function toggleMic() {
-  if (Call.mic || !Call.live) { setMuted(!Call.muted); return; }
+  const m = Call.mic;
+  const dead = m?.stream.getAudioTracks().every((t) => t.readyState === 'ended');
+  if (!Call.live || (m && !dead)) {
+    if (m && Call.muted) m.ctx.resume?.();
+    setMuted(!Call.muted);
+    return;
+  }
+  if (dead) { releaseMic(); interrupt(); Call.phase = 'yozmoqda'; }
   await openMic();
   if (!Call.mic) { toast('Mikrofonga ruxsat yo‘q — telefon sozlamasida ilovaga ruxsat bering 🎤', 5000); return; }
   setMuted(false);
@@ -1072,10 +1106,16 @@ $('#callSound').addEventListener('click', (e) => {
   Call.silent = !Call.silent;
   e.currentTarget.setAttribute('aria-pressed', String(Call.silent));
   e.currentTarget.querySelector('span').textContent = Call.silent ? 'Ovoz o‘chiq' : 'Ovoz yoniq';
-  if (Call.silent) stopVoice();
+  if (Call.silent) stopVoice(); else unlockVoice();
 });
 // sahifa yashirilsa mikrofon o'zi o'chadi — o'quvchi bilmagan holda yozib olinmasin
-document.addEventListener('visibilitychange', () => { if (document.hidden && Call.live && !Call.muted) setMuted(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && Call.live && Call.mic && !Call.muted) setMuted(true); });
+
+// iPhone klaviaturasi ochilganda sahifa yuqoriga suriladi — kichik "orol" ko'rinib tursin
+const viewport = window.visualViewport;
+const follow = () => document.documentElement.style.setProperty('--vv', `${Math.max(0, viewport.offsetTop)}px`);
+viewport?.addEventListener('scroll', follow);
+viewport?.addEventListener('resize', follow);
 
 $('#btnOrqa').addEventListener('click', () => {
   if (history.length > 1) history.back(); else location.href = `/?t=${encodeURIComponent(TOKEN)}`;
