@@ -27,31 +27,215 @@ h1,h2,p{margin:0}
 .nom small{display:block;color:var(--mut);font-size:12.5px;transition:color .2s}
 .nom small.faol{color:var(--accent);font-weight:650}
 
-/* ---- bulutcha (companion) ---- */
-.bulut-joy{position:relative}
-.bulut-joy::before{content:'';position:absolute;z-index:-1;inset:-18px -34px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.75),transparent)}
-.bulut{--lx:0;--ly:0;position:relative;display:block;width:98px;height:75px;animation:suzish 4s ease-in-out infinite}
-.bulut .tana{will-change:transform;display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 7px rgba(70,110,190,.28))}
-/* yuz qarayotgan tomonga biroz suriladi, ko'zlar undan ham ko'proq — hajmli tuyuladi */
-.yuz{position:absolute;left:50%;top:57%;width:44px;height:26px;margin:-13px 0 0 -22px;transform:translate(calc(var(--lx) * 4px),calc(var(--ly) * 3px));transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
-.koz{position:absolute;top:2px;width:8px;height:11px;border-radius:50%;background:#16324f;transform:translate(calc(var(--lx) * 2px),calc(var(--ly) * 2px));transition:transform .45s cubic-bezier(.3,1.4,.5,1),height .08s;animation:pirpirat 4.6s infinite}
-.koz::after{content:'';position:absolute;left:1.5px;top:1.5px;width:3px;height:3px;border-radius:50%;background:#fff}
-.koz:nth-child(1){left:8px}.koz:nth-child(2){right:8px}
-.yonoq{position:absolute;top:13px;width:8px;height:5px;border-radius:50%;background:#f49ab0;opacity:.6}
-.yonoq.chap{left:0}.yonoq.ong{right:0}
-.ogiz{position:absolute;left:50%;top:13px;width:10px;height:5px;margin-left:-5px;border:2px solid #16324f;border-top:0;border-radius:0 0 10px 10px}
-.bulut[data-holat="oylaydi"]{animation-duration:1.4s}
-.bulut[data-holat="oylaydi"] .ogiz{width:6px;height:6px;margin-left:-3px;border-top:2px solid #16324f;border-radius:50%}
-.bulut[data-holat="xursand"]{animation:sakrash .7s ease-in-out 3}
-.bulut[data-holat="xursand"] .koz{height:6px;width:10px;background:none;border:2.5px solid #16324f;border-bottom:0;border-radius:10px 10px 0 0;animation:none}
-.bulut[data-holat="xursand"] .koz::after{display:none}
-.bulut[data-holat="xursand"] .ogiz{width:14px;height:8px;margin-left:-7px;background:#16324f}
-.maslahat{position:absolute;left:100%;top:14px;margin-left:2px;white-space:nowrap;padding:6px 11px;border-radius:14px 14px 14px 4px;background:var(--solid);box-shadow:0 8px 20px -10px rgba(10,10,50,.45);font-size:13px;font-weight:600;animation:kel .3s ease-out both}
+/* ---- rakun (Rockie) ----
+   Holatlar data-holat bilan almashadi: '' tinch · salom · oqiydi · oylaydi · gapiradi · xursand · qiziq · kitob · koz
+   · berkinadi · quloq · esnaydi · uyqu · uygondi */
+.rakun-joy{position:relative}
+.rakun-joy::before{content:'';position:absolute;z-index:-1;inset:-14px -30px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.75),transparent)}
+.rakun{--lx:0;--ly:0;display:block;width:104px;height:89px;animation:suzish 4s ease-in-out infinite}
+.rakun svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 6px rgba(50,80,140,.25))}
+.fur{fill:#8d97ab}.dark,.qol{fill:#333d52}.cream{fill:#f7f3ec}.ink{fill:#121827}
+.yonoq{fill:#f3a0b4;opacity:.75}
+.chiziq{fill:none;stroke:#121827;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+
+/* ko'zlar */
+.qorachiq{transform:translate(calc(var(--lx) * 3.5px),calc(var(--ly) * 2.5px));transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+.koz{transform-box:fill-box;transform-origin:center;transition:scale .15s;animation:pirpirat 4.6s infinite}
+.koz-kulgi,.koz-yumuq{display:none;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round}
+
+/* qismlar kerak bo'lgandagina chiqadi */
+.quloq{transform-box:fill-box;transform-origin:50% 90%;transition:rotate .4s;animation:qimir 5.2s infinite}
+.quloq.ong{animation-delay:.35s}
+.kalla{transform-box:fill-box;transform-origin:50% 92%;transition:rotate .45s cubic-bezier(.3,1.4,.5,1),translate .45s,scale .45s}
+.ogiz{display:none}.ogiz.o-tinch{display:inline}
+.panja{opacity:0;translate:0 34px;transition:opacity .25s,translate .4s cubic-bezier(.3,1.3,.5,1)}
+.qol{transform-box:fill-box;transform-origin:50% 100%;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)}
+.kitobcha{opacity:0;translate:0 30px;transition:opacity .25s,translate .4s cubic-bezier(.3,1.3,.5,1)}
+.uyqu-z,.oy,.uchqun{display:none}
+.oy,.uchqun{animation:paydo .3s ease-out}
+.uyqu-z text{fill:#3b5b8a;font:700 20px system-ui;opacity:0;animation:zz 2.4s ease-out infinite}
+.uyqu-z text:nth-child(2){animation-delay:.8s}.uyqu-z text:nth-child(3){animation-delay:1.6s}
+.oy circle{fill:#fff;stroke:#7d93b5;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:puls 1.3s ease-in-out infinite}
+.oy circle:nth-child(2){animation-delay:.2s}.oy circle:nth-child(3){animation-delay:.4s}
+.uchqun path{fill:#f5b53f;transform-box:fill-box;transform-origin:center;animation:uchqun .8s ease-in-out infinite}
+.uchqun path:nth-child(2){animation-delay:.25s}.uchqun path:nth-child(3){animation-delay:.5s}
+
+/* salom — qo'l silkiydi */
+.rakun[data-holat=salom] .panja.ong{opacity:1;translate:34px -16px}
+.rakun[data-holat=salom] .panja.ong .qol{animation:silkit .45s ease-in-out infinite alternate}
+.rakun[data-holat=salom] .o-tinch{display:none}.rakun[data-holat=salom] .o-kulgi{display:inline}
+.rakun[data-holat=salom] .kalla{rotate:-5deg}
+/* o'quvchi yozyapti — egilib o'qiydi */
+.rakun[data-holat=oqiydi] .kalla{translate:0 5px;scale:1.04}
+.rakun[data-holat=oqiydi] .quloq{scale:1.08}
+/* AI o'ylayapti — iyagini ushlaydi */
+.rakun[data-holat=oylaydi] .kalla{animation:chayqal 2s ease-in-out infinite}
+.rakun[data-holat=oylaydi] .o-tinch{display:none}.rakun[data-holat=oylaydi] .o-oh{display:inline}
+.rakun[data-holat=oylaydi] .panja.chap{opacity:1;translate:14px 14px}
+.rakun[data-holat=oylaydi] .panja.chap .qol{animation:iyak 1s ease-in-out infinite alternate}
+.rakun[data-holat=oylaydi] .oy{display:inline}
+/* javob keldi — gapiradi */
+.rakun[data-holat=gapiradi] .o-tinch{display:none}.rakun[data-holat=gapiradi] .o-gap{display:inline;transform-box:fill-box;transform-origin:50% 20%;animation:gapir .34s ease-in-out infinite alternate}
+.rakun[data-holat=gapiradi] .kalla{animation:maqulla .9s ease-in-out infinite}
+/* vazifa bajarildi */
+.rakun[data-holat=xursand]{animation:sakrash .7s ease-in-out infinite}
+.rakun[data-holat=xursand] :is(.koz,.o-tinch){display:none}
+.rakun[data-holat=xursand] :is(.koz-kulgi,.o-kulgi,.uchqun){display:inline}
+.rakun[data-holat=xursand] .panja.chap{opacity:1;translate:-30px -18px}
+.rakun[data-holat=xursand] .panja.ong{opacity:1;translate:30px -18px}
+.rakun[data-holat=xursand] .qol{animation:silkit .35s ease-in-out infinite alternate}
+/* qiziqib boshini qiyshaytiradi */
+.rakun[data-holat=qiziq] .kalla{rotate:13deg}
+.rakun[data-holat=qiziq] .quloq.chap{scale:1.12}
+.rakun[data-holat=qiziq] .o-tinch{display:none}.rakun[data-holat=qiziq] .o-oh{display:inline}
+/* kitob o'qiydi */
+.rakun[data-holat=kitob] .kitobcha{opacity:1;translate:0 0}
+.rakun[data-holat=kitob] .panja.chap{opacity:1;translate:-20px 8px}
+.rakun[data-holat=kitob] .panja.ong{opacity:1;translate:20px 8px}
+.rakun[data-holat=kitob] .qorachiq{transition:none;animation:satr 1.4s ease-in-out infinite}
+.rakun[data-holat=kitob] .kalla{translate:0 -4px}
+/* ko'z qisib, tilini chiqaradi */
+.rakun[data-holat=koz] .koz.ong,.rakun[data-holat=koz] .o-tinch{display:none}
+.rakun[data-holat=koz] .koz-kulgi.ong,.rakun[data-holat=koz] .o-til{display:inline}
+.rakun[data-holat=koz] .kalla{rotate:-9deg}
+/* berkinmachoq: ko'zini yopadi, keyin mo'ralaydi */
+.rakun[data-holat=berkinadi] .panja{opacity:1;translate:0 -38px}
+.rakun[data-holat=berkinadi] .panja.ong .qol{animation:morala 3.2s ease-in-out}
+.rakun[data-holat=berkinadi] .o-tinch{display:none}.rakun[data-holat=berkinadi] .o-kulgi{display:inline}
+/* quloq qimirlatadi */
+.rakun[data-holat=quloq] .quloq{animation:qoq .4s ease-in-out infinite alternate}
+/* uzoq jimlik: esnaydi, keyin uxlaydi */
+.rakun[data-holat=esnaydi] :is(.koz,.o-tinch),.rakun[data-holat=uyqu] .koz{display:none}
+.rakun[data-holat=esnaydi] :is(.koz-yumuq,.o-gap),.rakun[data-holat=uyqu] :is(.koz-yumuq,.uyqu-z){display:inline}
+.rakun[data-holat=esnaydi] .o-gap{transform-box:fill-box;transform-origin:50% 20%;animation:esna 2.2s ease-in-out}
+.rakun[data-holat=esnaydi] .kalla{rotate:-6deg;translate:0 -4px}
+.rakun[data-holat=uyqu]{animation:nafas 3.6s ease-in-out infinite}
+.rakun[data-holat=uyqu] .kalla{rotate:9deg;translate:0 5px}
+.rakun[data-holat=uyqu] .quloq.chap{rotate:-14deg}.rakun[data-holat=uyqu] .quloq.ong{rotate:-14deg}
+/* cho'chib uyg'onadi */
+.rakun[data-holat=uygondi]{animation:sakrash .5s ease-out}
+.rakun[data-holat=uygondi] .koz{scale:1.18}
+.rakun[data-holat=uygondi] .quloq{scale:1.14}
+.rakun[data-holat=uygondi] .o-tinch{display:none}.rakun[data-holat=uygondi] .o-oh{display:inline}
+
+.maslahat{position:absolute;left:100%;top:52px;margin-left:2px;white-space:nowrap;padding:6px 11px;border-radius:14px 14px 14px 4px;background:var(--solid);box-shadow:0 8px 20px -10px rgba(10,10,50,.45);font-size:13px;font-weight:600;animation:kel .3s ease-out both}
+
+/* tinglayapti — qo'lini qulog'iga tutadi (call ekranida) */
+.rakun[data-holat=tinglaydi] .kalla{rotate:9deg}
+.rakun[data-holat=tinglaydi] .quloq{scale:1.14}
+.rakun[data-holat=tinglaydi] .panja.ong{opacity:1;translate:36px -62px}
+.rakun[data-holat=tinglaydi] .panja.ong .qol{rotate:35deg}
+
+/* ---- ovozli suhbat (call) ---- */
+.qongiroq-och{position:absolute;right:14px;top:calc(12px + var(--safe-t));width:40px;height:40px;border-radius:50%;background:#19a463;display:grid;place-items:center;box-shadow:0 8px 18px -8px rgba(10,90,50,.8)}
+.qongiroq-och svg{width:20px;height:20px;fill:#fff}
+.qongiroq{position:fixed;inset:0;z-index:10}
+.q-fon{position:absolute;inset:0;background:var(--base);will-change:clip-path}
+.q-katta{position:relative;z-index:1;will-change:transform}
+.q-ichi{position:relative;display:flex;flex-direction:column;align-items:center;height:100%;max-width:560px;margin:0 auto;padding:calc(18px + var(--safe-t)) 20px calc(20px + var(--safe-b));text-align:center;overflow-y:auto}
+.q-ichi{scrollbar-width:none}.q-ichi::-webkit-scrollbar{display:none}
+.q-matn:empty{visibility:hidden}
+/* ovozni bir marta tanlash */
+.tanlov{position:fixed;inset:0;z-index:12;display:flex;align-items:flex-end;justify-content:center;background:rgba(12,35,64,.45)}
+.tanlov[hidden]{display:none}
+.tanlov-ichi{width:100%;max-width:560px;display:flex;flex-direction:column;gap:12px;padding:22px 20px calc(18px + var(--safe-b));border-radius:26px 26px 0 0;background:#fff;text-align:center}
+.tanlov h2{font-size:20px}
+.tanlov p{font-size:14px;color:var(--mut)}
+.tanlov-royxat{display:flex;gap:10px}
+.tanlov-royxat button{flex:1;display:flex;flex-direction:column;gap:4px;padding:16px 8px;border-radius:18px;box-shadow:0 0 0 1px var(--line);color:var(--fg)}
+.tanlov-royxat small{font-size:12.5px;color:var(--mut)}
+.tanlov-royxat button[aria-pressed=true]{box-shadow:0 0 0 2px var(--fg);background:#eef7ff}
+.tanlov .btn:disabled{opacity:.45}
+.tanlov-yop{font-size:14px;color:var(--mut);padding:4px}
+.q-eslatma{display:block;margin-top:6px;font-size:12px;color:#a2532a}
+.q-namuna{display:inline-block;font-size:12px;color:var(--mut);background:var(--glass);border-radius:999px;padding:4px 12px;box-shadow:0 0 0 1px var(--line)}
+.q-bosh h2{font-size:24px;margin-top:10px}
+.q-holat{color:var(--accent);font-weight:650;min-height:24px}
+.q-vaqt{font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px}
+.q-sahna{position:relative;flex:1;min-height:250px;width:100%;display:grid;place-items:center}
+.q-sahna .rakun{width:min(76vw,290px);height:auto;aspect-ratio:200/172}
+.halqa{position:absolute;left:50%;top:50%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:rgba(255,255,255,.55);opacity:0;filter:opacity(0);transition:filter .45s;animation:halqa 2.4s ease-out infinite}
+.halqa:nth-child(2){animation-delay:-1.6s}.halqa:nth-child(3){animation-delay:-.8s}
+.q-sahna.faol .halqa{filter:opacity(1)}
+.q-tolqin{display:flex;align-items:center;justify-content:center;gap:4px;height:42px;flex:none}
+.q-tolqin b{width:4px;height:var(--b,30px);border-radius:4px;background:var(--mut);opacity:.35;transform:scaleY(var(--s,.2));transition:opacity .25s,background-color .25s}
+.q-tolqin.faol b{opacity:1;background:var(--accent);animation:tolqin .7s ease-in-out infinite alternate}
+.q-tolqin.faol.siz b{background:#19a463}
+.q-matn{flex:none;width:100%;min-height:92px;margin:8px 0 16px;padding:12px 16px;border-radius:20px;background:var(--glass);box-shadow:0 0 0 1px var(--line);font-size:17px;line-height:1.45;display:flex;flex-direction:column;justify-content:center}
+.q-matn small{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
+.q-matn .dedingiz{margin:0 0 6px;font-size:14px;color:var(--mut)}
+.q-matn .tuzat{margin:8px 0 0;font-size:15px;font-weight:600;color:#0f7a48}
+.q-tugma{display:flex;justify-content:center;gap:8px;width:100%;flex:none}
+.q-tugma button{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;max-width:78px;font-size:12.5px;line-height:1.25;color:var(--mut)}
+.q-tugma i{width:58px;height:58px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px var(--line),0 10px 22px -14px rgba(20,20,60,.7);display:grid;place-items:center;transition:transform .08s}
+.q-tugma button:active i{transform:scale(.94)}
+.q-tugma svg{width:26px;height:26px;fill:var(--fg)}
+.kesik{display:none;fill:none;stroke:#c23a40;stroke-width:2.6;stroke-linecap:round}
+[aria-pressed=true] .kesik{display:inline}
+/* o'chirilgan: chizilgan belgi, qizil halqa va "o'chiq" yozuvi ("Tugatish"ning to'q qizilidan farqli) */
+.q-tugma button[aria-pressed=true] i{background:#fde3e4;box-shadow:0 0 0 2px #e5484d}
+.q-tugma button[aria-pressed=true] svg{fill:#c23a40}
+.q-tugma button[aria-pressed=true] span{color:#c23a40;font-weight:650}
+.q-tugma .tugat i{background:#e5484d}
+.q-tugma .tugat svg{fill:#fff;transform:rotate(135deg)}
+.q-qaytish{flex:none;width:100%;min-height:48px;border-radius:999px;background:var(--btn);color:var(--btn-fg);font-weight:650}
+@media (max-height:620px){.q-sahna{min-height:150px}.q-sahna .rakun{width:150px}.halqa{width:130px;height:130px;margin:-65px 0 0 -65px}}
+/* tugmalar doim ko'rinsin: joy yetmasa avval Rockie kichrayadi, uzun matn o'z qutisida aylanadi */
+.q-sahna{flex:1 1 0;min-height:110px}
+.q-sahna .rakun{width:min(76vw,290px,31vh)}
+.q-matn{flex:0 1 auto;min-height:64px;overflow-y:auto;justify-content:flex-start}
+.q-matn>:first-child{margin-top:auto}
+.q-matn>:last-child{margin-bottom:auto}
+.q-bosh,.q-tugma{flex:none}
+@media (max-height:640px){.q-bosh h2{display:none}.q-sahna{min-height:80px}.q-sahna .rakun{width:104px}.q-sahna .halqa{width:96px;height:96px;margin:-48px 0 0 -48px}.q-tolqin{height:26px}.q-matn{margin:6px 0 10px;min-height:52px;font-size:15px}.q-tugma i{width:48px;height:48px}}
+@media (prefers-reduced-motion:reduce){.halqa,.q-tolqin b{animation:none!important}}
+@keyframes halqa{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.55);opacity:0}}
+@keyframes tolqin{to{transform:scaleY(1)}}
+
+/* ---- kichraytirilgan suhbat: tepada "orol", chat ochiq qoladi ---- */
+.q-kichik{position:absolute;left:14px;top:calc(12px + var(--safe-t));width:40px;height:40px;border-radius:50%;background:var(--glass);box-shadow:0 0 0 1px var(--line);display:grid;place-items:center}
+.q-kichik svg{width:24px;height:24px;fill:none;stroke:var(--fg);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.app .bosh{transition:none}
+.app.orolda .bosh{height:calc(88px + var(--safe-t));padding-top:0;padding-bottom:0}
+.app.orolda .bosh>*{visibility:hidden}
+.orol{position:fixed;z-index:11;left:50%;translate:-50% 0;top:calc(8px + var(--safe-t));width:calc(100% - 16px);max-width:480px;height:72px;display:flex;align-items:center;gap:8px;padding:0 12px 0 8px;border-radius:36px;background:#0c2340;color:#fff;box-shadow:0 16px 32px -14px rgba(5,15,40,.75)}
+.orol-och{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:10px;text-align:left;color:inherit}
+.orol-rakun{flex:none;width:58px;height:50px;display:grid;place-items:center}
+.orol-rakun .rakun{width:58px;height:50px}
+.orol-rakun .rakun svg{filter:none}
+.orol-matn{min-width:0;display:flex;flex-direction:column}
+.orol-nom{display:flex;align-items:center;gap:8px;font-size:15px}
+.orol-nom i{font-style:normal;font-size:13px;color:#9fb6d6;font-variant-numeric:tabular-nums}
+.orol-matn small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:#a9d2ff}
+.orol-tolqin{display:inline-flex;align-items:center;gap:2px;height:14px}
+.orol-tolqin b{width:3px;height:14px;border-radius:3px;background:#6f87a8;transform:scaleY(.3);transition:background-color .25s}
+.orol-tolqin.faol b{background:#7fc4ff;animation:tolqin .55s ease-in-out infinite alternate}
+.orol-tolqin.faol.siz b{background:#5fe0a0}
+.orol-tolqin b:nth-child(2){animation-delay:-.3s}.orol-tolqin b:nth-child(3){animation-delay:-.15s}.orol-tolqin b:nth-child(4){animation-delay:-.45s}
+.orol-tugma{flex:none;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center}
+.orol-tugma svg{width:21px;height:21px;fill:#fff}
+.orol-tugma[aria-pressed=true]{background:#fde3e4}.orol-tugma[aria-pressed=true] svg{fill:#c23a40}
+.orol-tugma.tugat{background:#e5484d}.orol-tugma.tugat svg{transform:rotate(135deg)}
+@media (prefers-reduced-motion:reduce){.orol-tolqin b{animation:none!important}}
+
+/* ---- suhbat paytida yozish: pastga yozasiz, ovozda so'raysiz ---- */
+.app.suhbatda .chiplar{display:none}
+.sora{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:999px;background:#19a463;color:#fff;font-weight:650;font-size:15px;box-shadow:0 10px 22px -12px rgba(10,90,50,.8);transition:transform .08s}
+.sora:active{transform:scale(.97)}
+.sora svg{width:19px;height:19px;fill:#fff}
+.tekshir{padding:14px 16px;border-radius:18px;background:var(--glass);box-shadow:0 0 0 1px var(--line),0 10px 26px -20px rgba(20,20,60,.6)}
+.tekshir>b{display:block;margin-bottom:8px}
+.tekshir .eski{color:var(--mut)}
+.tekshir .eski s{color:#c23a40;text-decoration-thickness:2px}
+.tekshir .yangi{margin-top:4px;font-weight:600}
+.tekshir .yangi mark{background:#d5f4e2;color:#0f7a48;border-radius:5px;padding:0 3px}
+.tekshir ul{margin:10px 0 0;padding:8px 0 0 18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mut)}
 
 /* ---- suhbat ---- */
 .xabarlar{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 12px;display:flex;flex-direction:column;gap:18px;scroll-behavior:smooth;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 24px);mask-image:linear-gradient(to bottom,transparent 0,#000 24px)}
 .qator{flex:none;display:flex;animation:kel .3s ease-out both}
+.qator.jim{animation:none}
 .qator.men{justify-content:flex-end}
 .mini,.vaqt{display:none}
 .pufak{min-width:0;word-wrap:break-word;overflow-wrap:anywhere}
@@ -99,16 +283,30 @@ h1,h2,p{margin:0}
 .bosh-karta p{color:var(--mut);font-size:14.5px;margin-bottom:18px}
 .bosh-karta .btn{width:100%}
 
-.toast{position:fixed;left:50%;bottom:calc(150px + var(--safe-b));transform:translateX(-50%);background:#14142b;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:90%;width:max-content;z-index:5}
+.toast{position:fixed;left:50%;bottom:calc(150px + var(--safe-b));transform:translateX(-50%);background:#14142b;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:90%;width:max-content;z-index:5;animation:paydo .25s ease-out}
 
 /* klaviatura ochilganda joy tejaladi */
-@media (max-height:560px){.bulut{width:62px;height:48px}.yuz{transform:scale(.7) translate(calc(var(--lx) * 4px),calc(var(--ly) * 3px))}.nom small{display:none}}
+@media (max-height:560px){.rakun{width:70px;height:60px}.nom small{display:none}}
 
+@keyframes paydo{from{opacity:0}}
 @keyframes kel{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes puls{0%,100%{transform:scale(.75);opacity:.55}50%{transform:scale(1);opacity:1}}
 @keyframes oqim{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.06)}}
 @keyframes suzish{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@keyframes pirpirat{0%,93%,100%{scale:1 1}96%{scale:1 .12}}
+@keyframes pirpirat{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes qimir{0%,86%,94%,100%{transform:rotate(0)}89%{transform:rotate(-9deg)}91%{transform:rotate(6deg)}}
+@keyframes qoq{from{transform:rotate(-13deg)}to{transform:rotate(11deg)}}
+@keyframes silkit{from{rotate:-20deg}to{rotate:24deg}}
+@keyframes iyak{from{translate:-3px 0}to{translate:5px -2px}}
+@keyframes chayqal{0%,100%{rotate:-8deg}50%{rotate:-2deg}}
+@keyframes maqulla{50%{translate:0 4px}}
+@keyframes gapir{from{transform:scale(.8,.25)}to{transform:scale(1,1)}}
+@keyframes esna{0%,100%{transform:scale(.4,.2)}35%,70%{transform:scale(1.5,1.7)}}
+@keyframes satr{0%{transform:translate(-3.5px,3px)}45%{transform:translate(3.5px,3px)}55%{transform:translate(-3.5px,4px)}100%{transform:translate(3.5px,4px)}}
+@keyframes morala{0%,40%{translate:0 0}55%,80%{translate:16px 26px}100%{translate:0 0}}
+@keyframes nafas{0%,100%{transform:translateY(3px) scale(1)}50%{transform:translateY(3px) scale(1.035,.97)}}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(16px,-30px)}}
+@keyframes uchqun{0%,100%{transform:scale(.3);opacity:.3}50%{transform:scale(1);opacity:1}}
 @keyframes sakrash{0%,100%{transform:translateY(0) scale(1)}20%{transform:translateY(2px) scale(1.08,.9)}55%{transform:translateY(-12px) scale(.95,1.07)}}
 @keyframes chaqir{50%{transform:translateY(-4px);box-shadow:0 0 0 2px var(--accent)}}
-@media (prefers-reduced-motion:reduce){.app::before,.qator,.yozmoqda i,.bulut,.koz,.chiplar.chaqir .chip{animation:none}.yuz,.koz{transition:none}.xabarlar{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){.app::before,.qator,.yozmoqda i,.rakun,.rakun *,.chiplar.chaqir .chip{animation:none!important}.rakun *{transition:none!important}.xabarlar{scroll-behavior:auto}}

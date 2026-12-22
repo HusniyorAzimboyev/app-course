@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#A8D8FF">
 <title>Rockie</title>
-<link rel="stylesheet" href="/kitob.css?v=10">
+<link rel="stylesheet" href="/kitob.css?v=21">
 </head>
 <body>
 <div class="app">
@@ -14,28 +14,43 @@
     <button class="orqa" id="btnOrqa" type="button" aria-label="Kurslarga qaytish">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
     </button>
-    <div class="bulut-joy">
-      <button class="bulut" id="bulut" type="button" aria-label="Yordam so‘rash">
-        <svg class="tana" viewBox="0 0 120 92" aria-hidden="true">
-          <defs>
-            <linearGradient id="bRang" gradientUnits="userSpaceOnUse" x1="30" y1="8" x2="80" y2="88">
-              <stop offset="0" stop-color="#e3f4ff"/><stop offset=".55" stop-color="#a9d8fb"/><stop offset="1" stop-color="#79b8ee"/>
-            </linearGradient>
-            <filter id="bMomiq" x="-20%" y="-20%" width="140%" height="140%">
-              <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/>
-              <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
-              <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .9 0 0 0 -.3" result="tola"/>
-              <feComposite in="tola" in2="d" operator="in" result="t"/>
-              <feMerge><feMergeNode in="d"/><feMergeNode in="t"/></feMerge>
-            </filter>
-          </defs>
-          <g filter="url(#bMomiq)" fill="url(#bRang)">
-            <circle cx="33" cy="54" r="23"/><circle cx="60" cy="40" r="31"/><circle cx="88" cy="54" r="22"/>
-            <rect x="22" y="48" width="76" height="34" rx="17"/>
+    <button class="qongiroq-och" id="btnCall" type="button" aria-label="Rockie bilan gaplashish" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11 11 0 0 0 .6 3.6 1 1 0 0 1-.25 1z"/></svg>
+    </button>
+    <div class="rakun-joy">
+      <button class="rakun" id="rakun" type="button" aria-label="Yordam so‘rash">
+        <svg viewBox="0 18 200 172" aria-hidden="true">
+          <g class="kalla">
+            <g class="quloq chap"><path class="fur" d="M34 96C24 54 36 28 50 28C66 30 86 46 94 62Z"/><path class="cream" d="M40 80C35 55 42 39 51 39C62 41 72 50 78 58Z"/><path class="dark" d="M46 76C43 59 47 49 53 49C60 51 66 56 70 61Z"/></g>
+            <g transform="translate(200 0) scale(-1 1)"><g class="quloq ong"><path class="fur" d="M34 96C24 54 36 28 50 28C66 30 86 46 94 62Z"/><path class="cream" d="M40 80C35 55 42 39 51 39C62 41 72 50 78 58Z"/><path class="dark" d="M46 76C43 59 47 49 53 49C60 51 66 56 70 61Z"/></g></g>
+            <path class="fur" d="M100 48C150 48 180 82 180 118C180 130 186 135 192 140C181 141 176 146 171 151C156 170 130 180 100 180C70 180 44 170 29 151C24 146 19 141 8 140C14 135 20 130 20 118C20 82 50 48 100 48Z"/>
+            <path class="dark" d="M90 49C95 68 95 84 100 98C105 84 105 68 110 49C103 47.6 97 47.6 90 49Z"/>
+            <path class="cream" d="M36 112C42 84 76 78 95 102C76 94 54 96 36 112Z"/><g transform="translate(200 0) scale(-1 1)"><path class="cream" d="M36 112C42 84 76 78 95 102C76 94 54 96 36 112Z"/></g>
+            <path class="dark" d="M28 130C34 103 60 95 80 101C92 105 97 114 96 124C88 145 66 153 47 146C38 143 31 137 28 130Z"/><g transform="translate(200 0) scale(-1 1)"><path class="dark" d="M28 130C34 103 60 95 80 101C92 105 97 114 96 124C88 145 66 153 47 146C38 143 31 137 28 130Z"/></g>
+            <path class="cream" d="M100 114C109 132 141 138 150 153C138 170 120 176 100 176C80 176 62 170 50 153C59 138 91 132 100 114Z"/>
+            <g class="koz chap"><circle cx="66" cy="121" r="13.5" fill="#fff"/><g class="qorachiq"><circle class="ink" cx="66" cy="122" r="9.5"/><circle cx="63" cy="118" r="3.4" fill="#fff"/><circle cx="69.5" cy="125.5" r="1.6" fill="#fff"/></g></g>
+            <path class="koz-kulgi chap" d="M54 125q12 -16 24 0"/><path class="koz-yumuq chap" d="M54 120q12 11 24 0"/>
+            <g class="koz ong"><circle cx="134" cy="121" r="13.5" fill="#fff"/><g class="qorachiq"><circle class="ink" cx="134" cy="122" r="9.5"/><circle cx="131" cy="118" r="3.4" fill="#fff"/><circle cx="137.5" cy="125.5" r="1.6" fill="#fff"/></g></g>
+            <path class="koz-kulgi ong" d="M122 125q12 -16 24 0"/><path class="koz-yumuq ong" d="M122 120q12 11 24 0"/>
+            <ellipse class="yonoq" cx="44" cy="156" rx="9" ry="5.5"/><ellipse class="yonoq" cx="156" cy="156" rx="9" ry="5.5"/>
+            <path class="ink" d="M89 141Q100 134 111 141Q109 152 100 155Q91 152 89 141Z"/><ellipse cx="95" cy="141" rx="3" ry="1.8" fill="#fff" opacity=".7"/>
+            <path class="chiziq ogiz o-tinch" d="M100 155v5q-6 7 -13 1M100 160q6 7 13 1"/>
+            <path class="ogiz o-kulgi" d="M87 159q13 3 26 0q-3 17 -13 17t-13 -17Z" fill="#7a2f45"/>
+            <ellipse class="ink ogiz o-oh" cx="104" cy="164" rx="4.5" ry="4"/>
+            <ellipse class="ogiz o-gap" cx="100" cy="165" rx="8" ry="7" fill="#7a2f45"/>
+            <g class="ogiz o-til"><path class="chiziq" d="M88 160q12 8 24 0"/><path d="M95 164h11v6a5.5 5.5 0 0 1 -11 0Z" fill="#f3809c"/></g>
           </g>
-          <path class="xatchup" d="M76 8h13v27l-6.5-6-6.5 6z" fill="#f2b632" transform="rotate(14 82 20)"/>
+          <g class="kitobcha">
+            <path d="M46 160q28 -10 54 4q26 -14 54 -4v34q-28 -8 -54 4q-26 -12 -54 -4Z" fill="#f5b53f"/>
+            <path d="M51 156q25 -5 49 8v30q-24 -12 -49 -7Z" fill="#fff"/><path d="M149 156q-25 -5 -49 8v30q24 -12 49 -7Z" fill="#eef4fc"/>
+            <path d="M61 166q14 -2 28 5M61 175q14 -2 28 5M111 171q14 -7 28 -5M111 180q14 -7 28 -5" fill="none" stroke="#b8c8de" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g class="panja chap"><g class="qol"><circle cx="54" cy="157" r="6"/><circle cx="66" cy="153" r="6.5"/><circle cx="78" cy="157" r="6"/><rect x="49" y="155" width="34" height="27" rx="13"/><ellipse cx="66" cy="171" rx="8" ry="6" fill="#5b667f"/></g></g>
+          <g class="panja ong"><g class="qol"><circle cx="122" cy="157" r="6"/><circle cx="134" cy="153" r="6.5"/><circle cx="146" cy="157" r="6"/><rect x="117" y="155" width="34" height="27" rx="13"/><ellipse cx="134" cy="171" rx="8" ry="6" fill="#5b667f"/></g></g>
+          <g class="uyqu-z"><text x="158" y="60">z</text><text x="168" y="46">z</text><text x="178" y="32">Z</text></g>
+          <g class="oy"><circle cx="168" cy="60" r="5"/><circle cx="182" cy="44" r="7"/><circle cx="196" cy="24" r="10"/></g>
+          <g class="uchqun"><path d="M20 52l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/><path d="M182 62l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/><path d="M100 14l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/></g>
         </svg>
-        <span class="yuz" aria-hidden="true"><i class="koz"></i><i class="koz"></i><i class="yonoq chap"></i><i class="yonoq ong"></i><i class="ogiz"></i></span>
       </button>
       <span class="maslahat" id="maslahat" role="status" hidden>Yordam kerakmi?</span>
     </div>
@@ -49,6 +64,7 @@
 
   <footer class="past" id="foot">
     <div class="chiplar" id="chips" hidden></div>
+    <button type="button" class="sora" id="btnAsk" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15zm6.5-3.5a1 1 0 1 0-2 0 4.5 4.5 0 0 1-9 0 1 1 0 1 0-2 0 6.5 6.5 0 0 0 5.5 6.42V20a1 1 0 1 0 2 0v-2.08a6.5 6.5 0 0 0 5.5-6.42z"/></svg>“To‘g‘rimi?” deb so‘rash</button>
     <form class="yoz" id="askForm" autocomplete="off" hidden>
       <textarea id="askText" rows="1" maxlength="400" placeholder="Savol yoki “bajardim” deb yozing…" aria-label="Xabaringiz"></textarea>
       <button class="yubor" id="askBtn" type="submit" aria-label="Yuborish" disabled>
@@ -57,7 +73,54 @@
     </form>
   </footer>
 </div>
+<div class="qongiroq" id="call" role="dialog" aria-modal="true" aria-label="Rockie bilan suhbat" hidden>
+  <div class="q-fon" id="callBg"></div>
+  <div class="q-ichi">
+    <button type="button" class="q-kichik" id="callMin" aria-label="Suhbatni kichraytirish">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="q-bosh">
+      <span class="q-namuna">AI suhbatdosh · xato qilishi mumkin</span>
+      <h2>Rockie</h2>
+      <p class="q-holat" id="callStatus" role="status"></p>
+      <span class="q-vaqt" id="callTime">0:00</span>
+      <small class="q-eslatma" id="voiceNote" hidden></small>
+    </div>
+    <div class="q-sahna" id="callStage"><i class="halqa"></i><i class="halqa"></i><i class="halqa"></i><div class="q-katta" id="callBig"></div></div>
+    <div class="q-tolqin" id="callWave" aria-hidden="true"></div>
+    <div class="q-matn" id="callText" aria-live="polite"></div>
+    <div class="q-tugma">
+      <button type="button" id="callMic" aria-pressed="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15zm6.5-3.5a1 1 0 1 0-2 0 4.5 4.5 0 0 1-9 0 1 1 0 1 0-2 0 6.5 6.5 0 0 0 5.5 6.42V20a1 1 0 1 0 2 0v-2.08a6.5 6.5 0 0 0 5.5-6.42z"/><path class="kesik" d="M4 3.5l16 17"/></svg></i><span>Mikrofon yoniq</span></button>
+      <button type="button" id="callWrite"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5V20h3.5L18 9.5 14.5 6 4 16.5zm16.7-9.8a1 1 0 0 0 0-1.4l-2-2a1 1 0 0 0-1.4 0L15.8 4.8 19.2 8.2l1.5-1.5z"/></svg></i><span>Yozish</span></button>
+      <button type="button" id="callEnd" class="tugat"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11 11 0 0 0 .6 3.6 1 1 0 0 1-.25 1z"/></svg></i><span>Tugatish</span></button>
+      <button type="button" id="callSound" aria-pressed="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4zm12.2-.9a1 1 0 0 0-1.4 1.4 2.8 2.8 0 0 1 0 4 1 1 0 0 0 1.4 1.4 4.8 4.8 0 0 0 0-6.8zm2.6-2.6a1 1 0 0 0-1.4 1.4 6.5 6.5 0 0 1 0 9.2 1 1 0 0 0 1.4 1.4 8.5 8.5 0 0 0 0-12z"/><path class="kesik" d="M4 3.5l16 17"/></svg></i><span>Ovoz yoniq</span></button>
+    </div>
+  </div>
+</div>
+<div class="tanlov" id="pick" role="dialog" aria-modal="true" aria-label="Rockie ovozini tanlash" hidden>
+  <div class="tanlov-ichi">
+    <h2>Rockie qaysi ovozda gapirsin?</h2>
+    <p>Bosib eshitib ko‘ring. Bir marta tanlaysiz — keyin Rockie doim shu ovozda gapiradi 🙂</p>
+    <div class="tanlov-royxat" id="pickList">
+      <button type="button" data-v="Sulafat" aria-pressed="false"><b>▶ Sulafat</b><small>iliq, ayol ovozi</small></button>
+      <button type="button" data-v="Achird" aria-pressed="false"><b>▶ Achird</b><small>do‘stona, erkak ovozi</small></button>
+    </div>
+    <button type="button" class="btn asosiy" id="pickOk" disabled>Shu ovozda boshlash</button>
+    <button type="button" class="tanlov-yop" id="pickClose">Keyinroq</button>
+  </div>
+</div>
+<div class="orol" id="mini" role="region" aria-label="Davom etayotgan suhbat" hidden>
+  <button type="button" class="orol-och" id="miniOpen" aria-label="Suhbatni kattalashtirish">
+    <span class="orol-rakun" id="miniBig"></span>
+    <span class="orol-matn">
+      <span class="orol-nom"><b>Rockie</b><i id="miniTime">0:00</i><span class="orol-tolqin" id="miniWave" aria-hidden="true"><b></b><b></b><b></b><b></b></span></span>
+      <small id="miniText" aria-live="polite"></small>
+    </span>
+  </button>
+  <button type="button" class="orol-tugma" id="miniMic" aria-label="Mikrofon" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15zm6.5-3.5a1 1 0 1 0-2 0 4.5 4.5 0 0 1-9 0 1 1 0 1 0-2 0 6.5 6.5 0 0 0 5.5 6.42V20a1 1 0 1 0 2 0v-2.08a6.5 6.5 0 0 0 5.5-6.42z"/><path class="kesik" d="M4 3.5l16 17"/></svg></button>
+  <button type="button" class="orol-tugma tugat" id="miniEnd" aria-label="Suhbatni tugatish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11 11 0 0 0 .6 3.6 1 1 0 0 1-.25 1z"/></svg></button>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script src="/kitob.js?v=10" defer></script>
+<script src="/kitob.js?v=24" defer></script>
 </body>
 </html>
